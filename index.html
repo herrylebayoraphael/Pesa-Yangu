@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b8a4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pesa Yangu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Pesa Yangu</title>
+<style>
+:root{
+  --g:#1b8a4b; --gd:#0f5c32; --gl:#e8f6ee; --gm:#c9ebd7;
+  --red:#c0392b; --redl:#fdecea; --amber:#b7791f; --amberl:#fff6e0;
+  --txt:#1c2b22; --mut:#5d6f64; --line:#dcebe2; --bg:#f4faf6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:18px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:88px;line-height:1.4}
+header{background:var(--g);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
+header small{display:block;opacity:.9;font-size:.78rem}
+#installBtn{display:none;background:#fff;color:var(--gd);border:0;border-radius:20px;padding:8px 14px;font-weight:700;font-size:.8rem}
+main{max-width:640px;margin:0 auto;padding:14px}
+.page{display:none}.page.active{display:block}
+h2{font-size:1.2rem;margin:18px 0 10px;color:var(--gd)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,92,50,.06)}
+.hero{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+.hero .t{font-size:.9rem;opacity:.95;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.row3 small{display:block;font-size:.72rem;opacity:.9}
+.row3 b{display:block;font-size:1.12rem;margin-top:2px;word-break:break-word}
+.hero .bal{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 4px}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.sum small{display:block;color:var(--mut);font-size:.72rem}
+.sum b{font-size:1rem;word-break:break-word}
+.pos{color:var(--g)}.neg{color:var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px;border:1.5px solid var(--gm);background:#fff;color:var(--gd);font-size:.9rem;font-weight:600}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.bigbtns button{padding:20px 6px;border-radius:16px;border:2px solid var(--g);font-size:1.1rem;font-weight:800;background:#fff;color:var(--g)}
+.bigbtns button.on.in{background:var(--g);color:#fff}
+.bigbtns button.out{border-color:var(--red);color:var(--red)}
+.bigbtns button.on.out{background:var(--red);color:#fff}
+label{display:block;font-weight:700;margin:12px 0 6px;font-size:.95rem}
+input[type=number],input[type=text],input[type=date],input[type=password]{width:100%;padding:14px;border:1.5px solid var(--gm);border-radius:12px;font-size:1.1rem;background:#fff;color:var(--txt);font-family:inherit}
+input:focus{outline:3px solid var(--gm);border-color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:11px 14px;border-radius:24px;border:1.5px solid var(--gm);background:#fff;font-size:.95rem;color:var(--txt)}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--g);color:#fff;font-size:1.1rem;font-weight:800;margin-top:16px}
+.btn.alt{background:#fff;color:var(--g);border:2px solid var(--g);margin-top:10px}
+.btn.sm{display:inline-block;width:auto;padding:10px 14px;font-size:.9rem;margin:4px 4px 0 0}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tx .m{flex:1;min-width:0}
+.tx .m b{display:block;font-size:1rem}
+.tx .m span{color:var(--mut);font-size:.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .a{font-weight:800;white-space:nowrap}
+.tx .x{border:0;background:none;color:var(--mut);font-size:1.3rem;padding:6px 8px}
+.empty{text-align:center;color:var(--mut);padding:18px 6px}
+.split3{display:grid;gap:10px}
+.sp{border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sp .n{font-weight:700}.sp small{display:block;color:var(--mut);font-weight:400}
+.sp .v{font-size:1.25rem;font-weight:800;text-align:right}
+.sp.a{background:#e8f6ee}.sp.b{background:#e6f0fd}.sp.c{background:#fff3e0}
+.bar{height:16px;background:var(--gl);border-radius:10px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--g);border-radius:10px}
+.bar i.over{background:var(--red)}
+.pctgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pctgrid label{margin-top:0;font-size:.8rem}
+.adv{display:flex;gap:12px;padding:13px;border-radius:14px;margin-bottom:10px;border-left:6px solid var(--g);background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.adv .i{font-size:1.5rem;line-height:1.1}
+.adv.good{border-left-color:var(--g);background:var(--gl)}
+.adv.warn{border-left-color:#e0a100;background:var(--amberl)}
+.adv.bad{border-left-color:var(--red);background:var(--redl)}
+.adv.info{border-left-color:#2c7be5}
+.legend .l{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.95rem}
+.legend .l span.t{flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.7rem;color:var(--mut);font-weight:700;padding:2px 0}
+.cal .d{border-radius:8px;min-height:52px;padding:3px;font-size:.65rem;text-align:center;background:#f2f7f4;border:1.5px solid transparent;display:flex;flex-direction:column;justify-content:space-between;color:var(--txt)}
+.cal .d b{font-size:.8rem}
+.cal .d.sel{border-color:var(--gd)}
+.cal .d.today b{color:var(--g);text-decoration:underline}
+.cal .e{background:transparent}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.monthnav button{border:0;background:var(--gl);color:var(--gd);width:46px;height:46px;border-radius:50%;font-size:1.3rem;font-weight:800}
+.monthnav b{font-size:1.1rem}
+.top5 .tx .a{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1;border:0;background:none;padding:9px 1px 8px;color:var(--mut);font-size:.6rem;font-weight:700}
+nav button span{display:block;font-size:1.35rem;line-height:1.2}
+nav button.on{color:var(--g)}
+nav button.on span{transform:translateY(-1px)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#12301f;color:#fff;padding:12px 18px;border-radius:24px;z-index:50;font-size:.95rem;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.note{color:var(--mut);font-size:.82rem}
+.printonly{display:none}
+.bar i.warnbar{background:#e0a100}
+#lock{display:none;min-height:100vh;min-height:100dvh;background:linear-gradient(160deg,var(--g),var(--gd));padding:24px;align-items:center;justify-content:center}
+body.locked #lock{display:flex}
+body.locked header,body.locked main,body.locked nav{display:none}
+body.locked{padding-bottom:0}
+.lockbox{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.hbtns{display:flex;gap:8px;align-items:center}
+#lockBtn{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:1rem}
+.chnrow{display:flex;gap:8px;flex-wrap:wrap}
+@media print{
+  header,nav,.no-print,.toast,.monthnav button{display:none!important}
+  .page{display:none!important}
+  #p-report{display:block!important}
+  body{background:#fff;padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+  .printonly{display:block;font-size:1.3rem;font-weight:800;color:var(--gd);margin-bottom:8px}
+}
+</style>
+</head>
+<body class="locked">
+<div id="lock"></div>
+
+<header>
+  <div><h1>💚 Pesa Yangu</h1><small id="hdate"></small></div>
+  <div class="hbtns"><button id="installBtn" onclick="installApp()">⬇ Weka kama App</button><button id="lockBtn" onclick="logout()" aria-label="Funga app">🔒</button></div>
+</header>
+
+<main>
+  <!-- MWANZO -->
+  <section class="page active" id="p-home"></section>
+
+  <!-- ONGEZA -->
+  <section class="page" id="p-add"></section>
+
+  <!-- GAWANYA -->
+  <section class="page" id="p-split"></section>
+
+  <!-- USHAURI -->
+  <section class="page" id="p-advice"></section>
+
+  <!-- RIPOTI -->
+  <section class="page" id="p-report"></section>
+
+  <!-- ZAIDI: BAJETI / MADENI / DATA -->
+  <section class="page" id="p-more"></section>
+</main>
+
+<nav>
+  <button data-p="home" class="on" onclick="go('home')"><span>🏠</span>Mwanzo</button>
+  <button data-p="add" onclick="go('add')"><span>➕</span>Ongeza</button>
+  <button data-p="split" onclick="go('split')"><span>🧮</span>Gawanya</button>
+  <button data-p="advice" onclick="go('advice')"><span>💡</span>Ushauri</button>
+  <button data-p="report" onclick="go('report')"><span>📊</span>Ripoti</button>
+  <button data-p="more" onclick="go('more')"><span>⚙️</span>Zaidi</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= DATA ================= */
+const KEY='pesaYangu_v1';
+const MONTHS=['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'];
+const DAYS=['Jumatatu','Jumanne','Jumatano','Alhamisi','Ijumaa','Jumamosi','Jumapili'];
+const DAYS3=['Jtt','Jnn','Jtn','Alh','Ijm','Jms','Jpl'];
+const CATS_IN=['Mshahara','Biashara','Kilimo','Zawadi','Kingine'];
+const CATS_OUT=['Chakula','Nauli','Kodi','Bili','Burudani','Afya','Kingine'];
+const COLORS={Chakula:'#1b8a4b',Nauli:'#f2a900',Kodi:'#2c7be5',Bili:'#8e44ad',Burudani:'#e8590c',Afya:'#d6336c',Kingine:'#868e96',
+  Mshahara:'#1b8a4b',Biashara:'#2c7be5',Kilimo:'#74b816',Zawadi:'#d6336c'};
+const SPLIT_NAMES=['Matumizi ya lazima','Akiba na Uwekezaji','Kutoa / Sadaka / Dharura'];
+const SPLIT_ICONS=['🛒','🏦','🤲'];
+
+let state=load();
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&Array.isArray(s.tx)) return normState(s);
+  }catch(e){}
+  return normState({});
+}
+function normState(s){
+  return {tx:Array.isArray(s.tx)?s.tx:[],
+    split:(Array.isArray(s.split)&&s.split.length===3)?s.split:[70,20,10],
+    budget:(s.budget&&typeof s.budget==='object')?s.budget:{},
+    debts:Array.isArray(s.debts)?s.debts:[],
+    change:(s.change&&typeof s.change==='object')?s.change:{},
+    lastBackup:s.lastBackup||null};
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Imeshindwa kuhifadhi data!');} }
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>ymd(new Date());
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const longDate=d=>DAYS[(d.getDay()+6)%7]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+const shortDate=s=>{const d=parseD(s);return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3);};
+function mondayOf(d){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate());c.setDate(c.getDate()-((c.getDay()+6)%7));return c;}
+function addDays(d,n){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate());c.setDate(c.getDate()+n);return c;}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+
+function range(p,ref){
+  ref=ref||new Date();
+  if(p==='day'){const s=ymd(ref);return [s,s];}
+  if(p==='week'){const m=mondayOf(ref);return [ymd(m),ymd(addDays(m,6))];}
+  if(p==='month'){return [ymd(new Date(ref.getFullYear(),ref.getMonth(),1)),ymd(new Date(ref.getFullYear(),ref.getMonth()+1,0))];}
+  return ['0000-00-00','9999-99-99'];
+}
+function prevRange(p){
+  const d=new Date();
+  if(p==='day')return range('day',addDays(d,-1));
+  if(p==='week')return range('week',addDays(d,-7));
+  return range('month',new Date(d.getFullYear(),d.getMonth()-1,1));
+}
+const inRange=(a,b)=>state.tx.filter(t=>t.date>=a&&t.date<=b);
+const tot=(list,type)=>list.filter(t=>t.type===type).reduce((s,t)=>s+t.amount,0);
+function catTotals(list){
+  const m={};list.filter(t=>t.type==='out').forEach(t=>m[t.cat]=(m[t.cat]||0)+t.amount);
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function splitParts(list){ // jumla ya mgawanyo kulingana na asilimia ya kila mapato wakati yalipoingia
+  const parts=[0,0,0];
+  list.filter(t=>t.type==='in').forEach(t=>{
+    const sp=t.split||[70,20,10];
+    for(let i=0;i<3;i++)parts[i]+=t.amount*sp[i]/100;
+  });
+  return parts;
+}
+function periodSummary(p){const [a,b]=range(p);const l=inRange(a,b);const i=tot(l,'in'),o=tot(l,'out');return {i,o,s:i-o,l};}
+
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+
+/* ================= NAVIGATION ================= */
+let current='home';
+function go(p){
+  current=p;
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id==='p-'+p));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  renderCurrent();
+  window.scrollTo(0,0);
+}
+function renderCurrent(){
+  ({home:renderHome,add:renderAdd,split:renderSplit,advice:renderAdvice,report:renderReport,more:renderMore})[current]();
+}
+
+/* ================= MWANZO ================= */
+function txRow(t,showDel){
+  const col=COLORS[t.cat]||'#868e96';
+  return `<div class="tx"><span class="dot" style="background:${col}"></span>
+    <div class="m"><b>${esc(t.cat)}</b><span>${shortDate(t.date)}${t.note?' · '+esc(t.note):''}</span></div>
+    <div class="a ${t.type==='in'?'pos':'neg'}">${t.type==='in'?'+':'−'}${fmt(t.amount)}</div>
+    ${showDel?`<button class="x no-print" aria-label="Futa" onclick="delTx('${t.id}')">✕</button>`:''}</div>`;
+}
+function renderHome(){
+  const d=periodSummary('day'),w=periodSummary('week'),m=periodSummary('month');
+  const all=tot(state.tx,'in')-tot(state.tx,'out');
+  const resv=state.change[todayStr()]||0;
+  const recent=[...state.tx].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).slice(0,10);
+  const row=(n,s)=>`<div class="card"><b>${n}</b>
+    <div class="sum" style="margin-top:8px"><div><small>Mapato</small><b class="pos">${fmt(s.i)}</b></div>
+    <div><small>Matumizi</small><b class="neg">${fmt(s.o)}</b></div>
+    <div><small>Salio</small><b class="${s.s<0?'neg':'pos'}">${fmt(s.s)}</b></div></div></div>`;
+  $('#p-home').innerHTML=`
+    <div class="hero">
+      <div class="t">📅 Leo · ${longDate(new Date())}</div>
+      <div class="row3">
+        <div><small>Umeingiza</small><b>${fmt(d.i)}</b></div>
+        <div><small>Umetumia</small><b>${fmt(d.o)}</b></div>
+        <div class="bal"><small>Imekubakia</small><b>${fmt(d.s)}</b></div>
+      </div>
+      <div style="margin-top:10px;font-size:.78rem;opacity:.9;text-align:center">Kiasi chote ni Shilingi (TSh)</div>
+    </div>
+    ${row('Wiki hii',w)}
+    ${row('Mwezi huu',m)}
+    ${backupNag()}
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+      <b>💰 Salio la jumla (muda wote)</b><b class="${all<0?'neg':'pos'}" style="font-size:1.2rem">${fmt(all)}</b></div>
+      ${resv>0?`<div class="note" style="margin-top:6px">Chenchi ya kesho iliyotengwa: ${fmt(resv)} · Inayopatikana: <b>${fmt(all-resv)}</b></div>`:''}</div>
+    ${changeCard(d)}
+    <div class="bigbtns no-print">
+      <button class="in on" onclick="startAdd('in')">+ Ingiza Pesa</button>
+      <button class="out on" onclick="startAdd('out')">− Toa Pesa</button>
+    </div>
+    <h2>Miamala ya karibuni</h2>
+    <div class="card">${recent.length?recent.map(t=>txRow(t,true)).join(''):'<div class="empty">Bado hujaandika chochote.<br>Bonyeza <b>+ Ingiza Pesa</b> kuanza.</div>'}</div>
+    <div class="card no-print" id="iosTip" style="display:none"><b>📲 Weka kwenye simu</b>
+      <div class="note" style="margin-top:6px">Kwenye iPhone: bonyeza kitufe cha <b>Share</b> kisha <b>Add to Home Screen</b>. Kwenye Android: menyu ya Chrome (⋮) kisha <b>Install app</b> / <b>Add to Home screen</b>.</div></div>`;
+  if(!window.matchMedia('(display-mode: standalone)').matches) $('#iosTip').style.display='block';
+}
+function delTx(id){
+  if(!confirm('Unataka kufuta rekodi hii?'))return;
+  state.tx=state.tx.filter(t=>String(t.id)!==String(id));save();renderCurrent();toast('Imefutwa');
+}
+
+/* ================= ONGEZA ================= */
+let addType='in',addCat='Mshahara';
+function startAdd(type){addType=type;addCat=(type==='in'?CATS_IN:CATS_OUT)[0];go('add');}
+function renderAdd(){
+  const cats=addType==='in'?CATS_IN:CATS_OUT;
+  if(!cats.includes(addCat))addCat=cats[0];
+  const keepAmt=$('#amt')?$('#amt').value:'',keepNote=$('#note')?$('#note').value:'',keepDate=$('#dt')?$('#dt').value:todayStr();
+  $('#p-add').innerHTML=`
+    <div class="bigbtns">
+      <button class="in ${addType==='in'?'on':''}" onclick="setType('in')">+ Ingiza Pesa</button>
+      <button class="out ${addType==='out'?'on':''}" onclick="setType('out')">− Toa Pesa</button>
+    </div>
+    <div class="card">
+      <label for="amt">Kiasi (TSh)</label>
+      <input id="amt" type="number" inputmode="numeric" min="0" placeholder="Mfano: 50000" value="${esc(keepAmt)}">
+      <label>${addType==='in'?'Chanzo cha pesa':'Imetumika kwa nini?'}</label>
+      <div class="chips">${cats.map(c=>`<button type="button" class="chip ${c===addCat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('')}</div>
+      <label for="dt">Tarehe</label>
+      <input id="dt" type="date" value="${esc(keepDate||todayStr())}">
+      <label for="note">Maelezo (si lazima)</label>
+      <input id="note" type="text" maxlength="60" placeholder="Mfano: Mchele na maharage" value="${esc(keepNote)}">
+      <button class="btn" style="${addType==='out'?'background:var(--red)':''}" onclick="saveTx()">${addType==='in'?'Hifadhi Mapato':'Hifadhi Matumizi'}</button>
+    </div>
+    ${addType==='in'?`<div class="note" style="text-align:center">Pesa itagawanywa kiotomatiki: ${state.split[0]}% / ${state.split[1]}% / ${state.split[2]}%</div>`:''}`;
+}
+function setType(t){addType=t;addCat=(t==='in'?CATS_IN:CATS_OUT)[0];renderAdd();}
+function setCat(c){addCat=c;renderAdd();}
+function saveTx(){
+  const amount=parseFloat($('#amt').value);
+  const date=$('#dt').value||todayStr();
+  if(!(amount>0)){toast('Weka kiasi sahihi kwanza');$('#amt').focus();return;}
+  const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:addType,amount,cat:addCat,date,note:$('#note').value.trim()};
+  if(addType==='in')t.split=[...state.split];
+  state.tx.push(t);save();
+  if(addType==='in'){
+    toast(`✅ TSh ${fmt(amount)} imegawanywa: ${fmt(amount*t.split[0]/100)} / ${fmt(amount*t.split[1]/100)} / ${fmt(amount*t.split[2]/100)}`);
+  }else{
+    let msg=`✅ Matumizi ya TSh ${fmt(amount)} yamehifadhiwa`;
+    const bw=budgetWarn(addCat,date);if(bw)msg+=' — '+bw;
+    toast(msg);
+  }
+  $('#amt').value='';$('#note').value='';
+  go('home');
+}
+
+/* ================= GAWANYA ================= */
+let splitScope='month';
+const SCOPE_NAMES={day:'Leo',week:'Wiki hii',month:'Mwezi huu',all:'Zote'};
+function renderSplit(){
+  const [a,b]=range(splitScope);
+  const list=inRange(a,b);
+  const inc=tot(list,'in'),parts=splitParts(list);
+  const exp=tot(list,'out');
+  const alloc=parts[0];
+  const pct=alloc>0?exp/alloc*100:0;
+  const cls=['a','b','c'];
+  const keepVals=[0,1,2].map(i=>$('#s'+i)?$('#s'+i).value:state.split[i]);
+  $('#p-split').innerHTML=`
+    <div class="tabs">${Object.keys(SCOPE_NAMES).map(k=>`<button class="${k===splitScope?'on':''}" onclick="splitScope='${k}';renderSplit()">${SCOPE_NAMES[k]}</button>`).join('')}</div>
+    <div class="card">
+      <div class="note">${SCOPE_NAMES[splitScope]} — pesa yako</div>
+      <div style="font-size:1.7rem;font-weight:800;color:var(--gd)">TSh ${fmt(inc)}</div>
+      <div class="note" style="margin-bottom:10px">imegawanywa kama ifuatavyo:</div>
+      <div class="split3">${[0,1,2].map(i=>`
+        <div class="sp ${cls[i]}"><div class="n">${SPLIT_ICONS[i]} ${SPLIT_NAMES[i]}<small>${inc>0?(parts[i]/inc*100).toFixed(0):state.split[i]}% ya mapato</small></div>
+        <div class="v">${fmt(parts[i])}</div></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <b>🛒 Bajeti ya matumizi ya lazima</b>
+      ${alloc>0?`<div class="bar"><i class="${pct>100?'over':''}" style="width:${Math.min(100,pct)}%"></i></div>
+      <div>Umetumia <b>${fmt(exp)}</b> kati ya <b>${fmt(alloc)}</b> (${pct.toFixed(0)}%)</div>
+      <div class="note">${pct>100?'⚠ Umevuka bajeti ya matumizi kwa TSh '+fmt(exp-alloc):'Umebakiwa na TSh '+fmt(alloc-exp)+' kwenye bajeti hii.'}</div>`
+      :'<div class="note" style="margin-top:6px">Hakuna mapato kwa kipindi hiki.</div>'}
+    </div>
+    <h2>⚙ Badilisha asilimia</h2>
+    <div class="card">
+      <div class="pctgrid">${[0,1,2].map(i=>`<div><label for="s${i}">${SPLIT_ICONS[i]} ${['Lazima','Akiba','Kutoa'][i]} %</label>
+        <input id="s${i}" type="number" inputmode="numeric" min="0" max="100" value="${keepVals[i]}" oninput="chkSplit()"></div>`).join('')}</div>
+      <div id="splitSum" class="note" style="margin-top:10px"></div>
+      <div style="margin-top:8px">
+        <button class="btn sm alt" onclick="preset(70,20,10)">70/20/10</button>
+        <button class="btn sm alt" onclick="preset(60,30,10)">60/30/10</button>
+        <button class="btn sm alt" onclick="preset(50,30,20)">50/30/20</button>
+      </div>
+      <button class="btn" id="saveSplit" onclick="saveSplit()">Hifadhi asilimia</button>
+      <div class="note" style="margin-top:10px">Kanuni ya 70/20/10 ni ya kawaida. Mabadiliko yatatumika kwa mapato mapya; mapato ya zamani yanabaki na asilimia zake.</div>
+    </div>`;
+  chkSplit();
+}
+function chkSplit(){
+  const v=[0,1,2].map(i=>parseFloat($('#s'+i).value)||0);
+  const s=v[0]+v[1]+v[2];
+  const el=$('#splitSum');
+  el.innerHTML=s===100?`<b class="pos">Jumla: 100% ✓</b>`:`<b class="neg">Jumla: ${s}% — lazima iwe 100%</b>`;
+  $('#saveSplit').disabled=(s!==100);
+  $('#saveSplit').style.opacity=s===100?1:.45;
+}
+function preset(a,b,c){$('#s0').value=a;$('#s1').value=b;$('#s2').value=c;chkSplit();}
+function saveSplit(){
+  const v=[0,1,2].map(i=>parseFloat($('#s'+i).value)||0);
+  if(v[0]+v[1]+v[2]!==100||v.some(x=>x<0)){toast('Jumla lazima iwe 100%');return;}
+  state.split=v;save();toast(`✅ Asilimia mpya: ${v[0]}/${v[1]}/${v[2]}`);renderSplit();
+}
+
+/* ================= USHAURI ================= */
+let advPeriod='day';
+const TIPS={
+  Chakula:'Panga menyu ya wiki, nunua mahitaji kwa jumla sokoni, na punguza kula nje.',
+  Nauli:'Panga safari zako ziungane, tumia usafiri wa pamoja au tembea kwa safari fupi.',
+  Burudani:'Weka kikomo cha burudani kwa wiki na tafuta burudani zisizo na gharama.',
+  Bili:'Zima vifaa visivyotumika, na angalia vifurushi vya simu/intaneti vinavyokufaa zaidi.',
+  Kodi:'Kodi ni gharama ya lazima; hakikisha haizidi theluthi moja ya kipato chako.',
+  Afya:'Afya ni muhimu — fikiria bima ya afya ili gharama kubwa zisikushtue.',
+  Kingine:'Gharama za "Kingine" zikiwa kubwa, jaribu kuziweka kwenye makundi maalum ili uzidhibiti.'
+};
+function adviceFor(p){
+  const [a,b]=range(p),list=inRange(a,b);
+  const inc=tot(list,'in'),exp=tot(list,'out');
+  const label={day:'Leo',week:'Wiki hii',month:'Mwezi huu'}[p];
+  const low=label.toLowerCase();
+  const out=[];
+  if(!list.length){
+    out.push({i:'📝',k:'warn',t:`${label} hujaweka rekodi yoyote. Andika kila pesa inayoingia na kutoka ili nikushauri vizuri.`});
+    return {inc,exp,out};
+  }
+  const cats=catTotals(list);
+  if(exp>0&&cats.length){
+    const [c,v]=cats[0],sh=v/exp*100;
+    if(sh>=40) out.push({i:'⚠️',k:'warn',t:`${label} umetumia sana kwenye ${c} (${sh.toFixed(0)}% ya matumizi yote — TSh ${fmt(v)}). Jaribu kupunguza. ${TIPS[c]||''}`});
+    else out.push({i:'🔎',k:'info',t:`Matumizi makubwa zaidi ${low} ni ${c}: TSh ${fmt(v)} (${sh.toFixed(0)}%).`});
+    const ent=cats.find(x=>x[0]==='Burudani');
+    if(ent&&ent[1]/exp>=0.15&&cats[0][0]!=='Burudani') out.push({i:'🎉',k:'warn',t:`Burudani imechukua ${(ent[1]/exp*100).toFixed(0)}% ya matumizi yako. ${TIPS.Burudani}`});
+  }
+  if(inc>0){
+    const r=(inc-exp)/inc*100;
+    if(r>=20) out.push({i:'🎉',k:'good',t:`Hongera! ${label} umeweka akiba ${r.toFixed(0)}% ya mapato yako. Endelea hivyo!`});
+    else if(r>0) out.push({i:'💪',k:'warn',t:`${label} akiba yako ni ${r.toFixed(0)}% tu. Lengo ni angalau ${state.split[1]}% — punguza matumizi kidogo kufikia lengo.`});
+    else out.push({i:'🚨',k:'bad',t:`${label} umetumia TSh ${fmt(exp-inc)} zaidi ya ulichopata. Epuka matumizi yasiyo ya lazima.`});
+  }else if(exp>0){
+    out.push({i:'ℹ️',k:'info',t:`Hakuna mapato yaliyorekodiwa ${low}, ila umetumia TSh ${fmt(exp)}. Salio lako la jumla ni TSh ${fmt(tot(state.tx,'in')-tot(state.tx,'out'))}.`});
+  }
+  if(p==='month'){
+    CATS_OUT.forEach(c=>{
+      const bd=state.budget[c];if(!bd)return;
+      const sp=(cats.find(x=>x[0]===c)||[0,0])[1],pc=sp/bd*100;
+      if(pc>100)out.push({i:'🚨',k:'bad',t:`Umevuka bajeti ya ${c}: umetumia TSh ${fmt(sp)} kati ya ${fmt(bd)}.`});
+      else if(pc>=80)out.push({i:'⚠️',k:'warn',t:`Bajeti ya ${c} inakaribia kuisha (${pc.toFixed(0)}%). Zimebaki TSh ${fmt(bd-sp)}.`});
+    });
+  }
+  debtAlerts().forEach(x=>out.push(x));
+  // Ulinganisho na kipindi kilichopita
+  const [pa,pb]=prevRange(p),pe=tot(inRange(pa,pb),'out');
+  const pl={day:'jana',week:'wiki iliyopita',month:'mwezi uliopita'}[p];
+  if(pe>0&&exp>0){
+    const ch=(exp-pe)/pe*100;
+    if(ch>20) out.push({i:'📈',k:'warn',t:`Matumizi yameongezeka ${ch.toFixed(0)}% ukilinganisha na ${pl} (TSh ${fmt(pe)}).`});
+    else if(ch<-10) out.push({i:'📉',k:'good',t:`Vizuri! Matumizi yamepungua ${Math.abs(ch).toFixed(0)}% ukilinganisha na ${pl}.`});
+  }
+  // Makadirio
+  if(p!=='day'&&exp>0){
+    const now=new Date();
+    const elapsed=p==='week'?((now.getDay()+6)%7)+1:now.getDate();
+    const total=p==='week'?7:daysInMonth(now.getFullYear(),now.getMonth());
+    const projExp=exp/elapsed*total;
+    const projBal=inc-projExp;
+    const end=p==='week'?'wiki':'mwezi';
+    out.push({i:'🔮',k:projBal>=0?'info':'bad',t:projBal>=0
+      ?`Kama ukiendelea hivi, mwisho wa ${end} utabakiwa na TSh ${fmt(projBal)} (matumizi yanayotarajiwa: TSh ${fmt(projExp)}).`
+      :`Kama ukiendelea hivi, mwisho wa ${end} utakuwa na upungufu wa TSh ${fmt(-projBal)}. Punguza matumizi sasa!`});
+    if(p==='month'&&inc>0){
+      const alloc=splitParts(list)[0],rem=alloc-exp,left=total-elapsed+1;
+      if(rem>0) out.push({i:'🗓️',k:'info',t:`Ili ubaki ndani ya bajeti ya matumizi ya lazima (${state.split[0]}%), unaweza kutumia takriban TSh ${fmt(rem/left)} kwa siku kwa siku ${left} zilizobaki.`});
+      else out.push({i:'🛑',k:'bad',t:`Bajeti yako ya matumizi ya lazima ya mwezi huu imeisha. Tumia kwa mambo muhimu tu.`});
+    }
+  }
+  // Gharama kubwa moja
+  if(p!=='day'){
+    const big=list.filter(t=>t.type==='out').sort((x,y)=>y.amount-x.amount)[0];
+    if(big) out.push({i:'💸',k:'info',t:`Gharama kubwa zaidi moja: TSh ${fmt(big.amount)} (${big.cat}, ${shortDate(big.date)}). Je, ilikuwa ya lazima?`});
+  }
+  if(exp>0&&cats.length&&TIPS[cats[0][0]]&&cats[0][1]/exp<0.4) out.push({i:'💡',k:'info',t:`Ushauri wa ${cats[0][0]}: ${TIPS[cats[0][0]]}`});
+  return {inc,exp,out};
+}
+function renderAdvice(){
+  const r=adviceFor(advPeriod);
+  const sv=r.inc>0?((r.inc-r.exp)/r.inc*100):0;
+  $('#p-advice').innerHTML=`
+    <div class="tabs">${[['day','Leo'],['week','Wiki'],['month','Mwezi']].map(([k,n])=>`<button class="${k===advPeriod?'on':''}" onclick="advPeriod='${k}';renderAdvice()">${n}</button>`).join('')}</div>
+    <div class="card"><div class="sum">
+      <div><small>Mapato</small><b class="pos">${fmt(r.inc)}</b></div>
+      <div><small>Matumizi</small><b class="neg">${fmt(r.exp)}</b></div>
+      <div><small>Akiba</small><b class="${sv<0?'neg':'pos'}">${r.inc>0?sv.toFixed(0)+'%':'—'}</b></div></div></div>
+    <h2>🤖 Mshauri wako wa Fedha</h2>
+    ${r.out.map(x=>`<div class="adv ${x.k}"><div class="i">${x.i}</div><div>${esc(x.t)}</div></div>`).join('')}
+    <div class="note" style="text-align:center;margin-top:8px">Ushauri unatokana na rekodi ulizoweka kwenye simu yako tu.</div>`;
+}
+
+/* ================= RIPOTI ================= */
+let rep={y:new Date().getFullYear(),m:new Date().getMonth()},selDay=null;
+function repMove(n){rep.m+=n;if(rep.m<0){rep.m=11;rep.y--;}if(rep.m>11){rep.m=0;rep.y++;}selDay=null;renderReport();}
+function monthList(){return inRange(ymd(new Date(rep.y,rep.m,1)),ymd(new Date(rep.y,rep.m+1,0)));}
+function renderReport(){
+  const list=monthList(),inc=tot(list,'in'),exp=tot(list,'out');
+  const cats=catTotals(list);
+  const top5=list.filter(t=>t.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,5);
+  const dim=daysInMonth(rep.y,rep.m);
+  const daily={};list.filter(t=>t.type==='out').forEach(t=>daily[t.date]=(daily[t.date]||0)+t.amount);
+  const maxD=Math.max(1,...Object.values(daily));
+  const first=(new Date(rep.y,rep.m,1).getDay()+6)%7;
+  let cal=DAYS3.map(d=>`<div class="h">${d}</div>`).join('');
+  for(let i=0;i<first;i++)cal+='<div class="d e"></div>';
+  const ts=todayStr();
+  for(let d=1;d<=dim;d++){
+    const s=rep.y+'-'+pad(rep.m+1)+'-'+pad(d),v=daily[s]||0;
+    const bg=v?`background:rgba(192,57,43,${(0.12+0.6*v/maxD).toFixed(2)})`:'';
+    cal+=`<button class="d ${s===ts?'today':''} ${s===selDay?'sel':''}" style="${bg}" onclick="selDay='${s}';renderReport()"><b>${d}</b><span>${v?(v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':v):''}</span></button>`;
+  }
+  const dayList=selDay?list.filter(t=>t.date===selDay):[];
+  $('#p-report').innerHTML=`
+    <div class="printonly">Pesa Yangu — Ripoti ya ${MONTHS[rep.m]} ${rep.y}</div>
+    <div class="monthnav"><button onclick="repMove(-1)" aria-label="Mwezi uliopita">‹</button><b>${MONTHS[rep.m]} ${rep.y}</b><button onclick="repMove(1)" aria-label="Mwezi ujao">›</button></div>
+    <div class="card"><div class="sum">
+      <div><small>Mapato</small><b class="pos">${fmt(inc)}</b></div>
+      <div><small>Matumizi</small><b class="neg">${fmt(exp)}</b></div>
+      <div><small>Salio</small><b class="${inc-exp<0?'neg':'pos'}">${fmt(inc-exp)}</b></div></div></div>
+
+    <h2>🥧 Pesa yangu inakwenda wapi?</h2>
+    <div class="card">
+      ${cats.length?`<div style="text-align:center"><canvas id="pie" style="width:260px;height:260px;max-width:100%"></canvas></div>
+      <div class="legend">${cats.map(([c,v])=>`<div class="l"><span class="dot" style="background:${COLORS[c]||'#868e96'}"></span><span class="t">${c}</span><b>${(v/exp*100).toFixed(0)}%</b><span style="min-width:90px;text-align:right">${fmt(v)}</span></div>`).join('')}</div>`
+      :'<div class="empty">Hakuna matumizi kwa mwezi huu.</div>'}
+    </div>
+
+    <h2>🔝 Matumizi makubwa 5</h2>
+    <div class="card top5">${top5.length?top5.map((t,i)=>`<div class="tx"><b style="width:22px;color:var(--g)">${i+1}.</b><div class="m"><b>${esc(t.cat)}</b><span>${shortDate(t.date)}${t.note?' · '+esc(t.note):''}</span></div><div class="a">${fmt(t.amount)}</div></div>`).join(''):'<div class="empty">Hakuna matumizi kwa mwezi huu.</div>'}</div>
+
+    <h2>🗓️ Kalenda ya matumizi</h2>
+    <div class="card"><div class="cal">${cal}</div>
+      <div class="note" style="margin-top:8px">Rangi nyekundu kali = ulitumia zaidi siku hiyo. Gusa siku kuona maelezo.</div>
+      ${selDay?`<div style="margin-top:10px"><b>${longDate(parseD(selDay))}</b>${dayList.length?dayList.map(t=>txRow(t,false)).join(''):'<div class="empty">Hakuna rekodi siku hii.</div>'}</div>`:''}
+    </div>
+
+    <div class="no-print">
+      <button class="btn" onclick="downloadReport()">⬇ Pakua Ripoti (Excel/CSV)</button>
+      <button class="btn alt" onclick="window.print()">🖨 Print / Hifadhi PDF</button>
+    </div>`;
+  if(cats.length)drawPie(cats,exp);
+}
+function drawPie(cats,total){
+  const cv=$('#pie');if(!cv)return;
+  const size=260,dpr=window.devicePixelRatio||1;
+  cv.width=size*dpr;cv.height=size*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const cx=size/2,cy=size/2,R=120,r=68;
+  let ang=-Math.PI/2;
+  cats.forEach(([c,v])=>{
+    const a=v/total*Math.PI*2;
+    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,ang,ang+a);x.closePath();
+    x.fillStyle=COLORS[c]||'#868e96';x.fill();
+    x.lineWidth=2;x.strokeStyle='#fff';x.stroke();
+    ang+=a;
+  });
+  x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle='#fff';x.fill();
+  x.fillStyle='#5d6f64';x.font='13px system-ui,sans-serif';x.textAlign='center';x.fillText('Matumizi',cx,cy-10);
+  x.fillStyle='#1c2b22';x.font='bold 18px system-ui,sans-serif';x.fillText(fmt(total),cx,cy+14);
+}
+function downloadReport(){
+  const list=monthList().sort((a,b)=>a.date.localeCompare(b.date));
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  let csv='Tarehe,Aina,Kategoria,Kiasi (TSh),Maelezo\n';
+  list.forEach(t=>{csv+=[t.date,t.type==='in'?'Mapato':'Matumizi',t.cat,t.amount,q(t.note)].join(',')+'\n';});
+  const inc=tot(list,'in'),exp=tot(list,'out');
+  csv+=`\nJumla ya Mapato,,,${inc}\nJumla ya Matumizi,,,${exp}\nSalio,,,${inc-exp}\n`;
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Pesa-Yangu-${MONTHS[rep.m]}-${rep.y}.csv`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Ripoti imepakuliwa');
+}
+
+/* ================= PWA ================= */
+function makeIcon(size){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const x=c.getContext('2d');
+  x.fillStyle='#1b8a4b';x.fillRect(0,0,size,size);
+  x.fillStyle='#fff';x.beginPath();x.arc(size/2,size/2,size*0.33,0,Math.PI*2);x.fill();
+  x.fillStyle='#1b8a4b';x.font='bold '+(size*0.4)+'px system-ui,sans-serif';
+  x.textAlign='center';x.textBaseline='middle';x.fillText('P',size/2,size*0.53);
+  return c.toDataURL('image/png');
+}
+(function setupPWA(){
+  try{
+    const i192=makeIcon(192),i512=makeIcon(512);
+    const link=document.createElement('link');link.rel='apple-touch-icon';link.href=i192;document.head.appendChild(link);
+    const fav=document.createElement('link');fav.rel='icon';fav.href=i192;document.head.appendChild(fav);
+    const base=location.href.split('#')[0].split('?')[0];
+    const manifest={name:'Pesa Yangu',short_name:'Pesa Yangu',description:'Simamia fedha zako binafsi',lang:'sw',
+      start_url:base,display:'standalone',orientation:'portrait',background_color:'#ffffff',theme_color:'#1b8a4b',
+      icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    const m=document.createElement('link');m.rel='manifest';
+    m.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+    document.head.appendChild(m);
+  }catch(e){}
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').style.display='inline-block';});
+window.addEventListener('appinstalled',()=>{$('#installBtn').style.display='none';deferredPrompt=null;toast('App imewekwa! 🎉');});
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;$('#installBtn').style.display='none';});
+}
+
+/* ================= CHENCHI ================= */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function changeCard(d){
+  const y=ymd(addDays(new Date(),-1)),t=todayStr();
+  const today=state.change[y]||0,tomorrow=state.change[t]||0;
+  return `<div class="card no-print"><b>🪙 Chenchi</b>
+    <div class="sum" style="margin:8px 0">
+      <div><small>Ya leo (kutoka jana)</small><b class="pos">${fmt(today)}</b></div>
+      <div><small>Ya kesho (imetengwa)</small><b>${fmt(tomorrow)}</b></div>
+      <div><small>Mapato ya leo</small><b>${fmt(d.i)}</b></div></div>
+    <label for="chn" style="margin-top:6px">Tenga chenchi ya kesho (kutoka mapato ya leo)</label>
+    <input id="chn" type="number" inputmode="numeric" min="0" placeholder="Mfano: 10000" value="${tomorrow||''}">
+    <div class="chnrow" style="margin-top:8px">
+      <button class="btn sm alt" onclick="chnQuick(${Math.round(today)})">Rudia ya leo (${fmt(today)})</button>
+      <button class="btn sm alt" onclick="chnQuick(${Math.round(d.i*0.1)})">10% ya mapato (${fmt(d.i*0.1)})</button></div>
+    <button class="btn" style="margin-top:10px" onclick="saveChange()">Hifadhi chenchi ya kesho</button>
+    <div class="note" style="margin-top:8px">Chenchi si matumizi. Inatolewa kwenye salio linalopatikana, na kesho inaonekana kama "Chenchi ya leo".</div></div>`;
+}
+function chnQuick(v){$('#chn').value=v;}
+function saveChange(){
+  const v=parseFloat($('#chn').value)||0,inc=periodSummary('day').i;
+  if(v<0){toast('Weka kiasi sahihi');return;}
+  if(v>inc){toast(`Chenchi inatokana na mapato ya leo (TSh ${fmt(inc)}). Weka kiasi kidogo zaidi.`);return;}
+  const t=todayStr();
+  if(v>0)state.change[t]=v;else delete state.change[t];
+  save();toast(v>0?`🪙 Chenchi ya kesho: TSh ${fmt(v)} imetengwa`:'Chenchi ya kesho imeondolewa');renderHome();
+}
+
+/* ================= BAJETI ================= */
+function budgetWarn(cat,date){
+  const bd=state.budget[cat];if(!bd)return '';
+  const d=parseD(date);
+  const [a,b]=range('month',d);
+  const sp=inRange(a,b).filter(t=>t.type==='out'&&t.cat===cat).reduce((s,t)=>s+t.amount,0);
+  const pc=sp/bd*100;
+  if(pc>100)return `⚠ Umevuka bajeti ya ${cat} kwa TSh ${fmt(sp-bd)}`;
+  if(pc>=80)return `⚠ Umetumia ${pc.toFixed(0)}% ya bajeti ya ${cat}`;
+  return '';
+}
+function budgetHTML(){
+  const [a,b]=range('month'),ct=Object.fromEntries(catTotals(inRange(a,b)));
+  let tb=0,ts=0;
+  const rows=CATS_OUT.map((c,i)=>{
+    const bd=state.budget[c]||0,sp=ct[c]||0,pc=bd?sp/bd*100:0;
+    tb+=bd;if(bd)ts+=sp;
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${c}</b><span class="note">Umetumia ${fmt(sp)}</span></div>
+      ${bd?`<div class="bar"><i class="${pc>100?'over':pc>=80?'warnbar':''}" style="width:${Math.min(100,pc)}%"></i></div>
+      <div class="note">${pc>100?'⚠ Umevuka kwa '+fmt(sp-bd):'Zimebaki '+fmt(bd-sp)+' ('+pc.toFixed(0)+'%)'}</div>`:''}
+      <input id="bd${i}" type="number" inputmode="numeric" min="0" placeholder="Bajeti ya mwezi (TSh)" value="${bd||''}" style="margin-top:6px"></div>`;
+  }).join('');
+  return `<div class="card"><div class="note">Bajeti ya ${MONTHS[new Date().getMonth()]} (makundi yenye bajeti)</div>
+    <div class="sum" style="margin-top:6px"><div><small>Bajeti</small><b>${fmt(tb)}</b></div><div><small>Imetumika</small><b class="neg">${fmt(ts)}</b></div><div><small>Imebaki</small><b class="${tb-ts<0?'neg':'pos'}">${fmt(tb-ts)}</b></div></div></div>
+    <div class="card"><b>Weka bajeti ya kila kundi (kwa mwezi)</b>${rows}
+    <button class="btn" onclick="saveBudget()">Hifadhi bajeti</button>
+    <div class="note" style="margin-top:8px">Acha tupu kama hutaki bajeti kwa kundi hilo. Utapewa onyo ukifikia 80% na ukivuka.</div></div>`;
+}
+function saveBudget(){
+  CATS_OUT.forEach((c,i)=>{const v=parseFloat($('#bd'+i).value)||0;if(v>0)state.budget[c]=v;else delete state.budget[c];});
+  save();toast('✅ Bajeti imehifadhiwa');renderMore();
+}
+
+/* ================= MADENI ================= */
+let debtKind='owe';
+const debtPaid=d=>(d.payments||[]).reduce((s,p)=>s+p.amount,0);
+function debtAlerts(){
+  const out=[];
+  state.debts.filter(d=>d.kind==='owe'&&d.due).forEach(d=>{
+    const left=d.amount-debtPaid(d);if(left<=0)return;
+    const days=Math.round((parseD(d.due)-parseD(todayStr()))/864e5);
+    if(days<0)out.push({i:'🚨',k:'bad',t:`Deni la ${d.name} limepita muda (${shortDate(d.due)}). Baki: TSh ${fmt(left)}.`});
+    else if(days<=3)out.push({i:'⏰',k:'warn',t:`Deni la ${d.name} linakwisha ${days===0?'leo':'siku '+days+' zijazo'}. Baki: TSh ${fmt(left)}.`});
+  });
+  return out;
+}
+function debtsHTML(){
+  const rem=k=>state.debts.filter(d=>d.kind===k).reduce((s,d)=>s+Math.max(0,d.amount-debtPaid(d)),0);
+  const o=rem('owe'),w=rem('owed');
+  const card=d=>{
+    const paid=debtPaid(d),left=Math.max(0,d.amount-paid),pc=Math.min(100,paid/d.amount*100);
+    let due='';
+    if(d.due&&left>0){const days=Math.round((parseD(d.due)-parseD(todayStr()))/864e5);
+      due=days<0?`<span class="neg">⚠ Limepita muda siku ${-days}</span>`:days===0?'<span class="neg">Linakwisha leo</span>':`Linakwisha ${shortDate(d.due)} (siku ${days})`;}
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(d.name)}</b><b class="${d.kind==='owe'?'neg':'pos'}">${fmt(left)}</b></div>
+      <div class="note">Jumla ${fmt(d.amount)} · Kimelipwa ${fmt(paid)}${d.note?' · '+esc(d.note):''}</div>
+      <div class="bar"><i style="width:${pc}%"></i></div>
+      <div class="note">${left<=0?'✅ Limelipwa lote':due}</div>
+      <div>${left>0?`<button class="btn sm" onclick="payDebt('${d.id}')">${d.kind==='owe'?'Lipa':'Pokea'}</button>`:''}<button class="btn sm alt" onclick="delDebt('${d.id}')">Futa</button></div></div>`;
+  };
+  const sec=(t,k)=>{const L=state.debts.filter(d=>d.kind===k);return `<h2>${t}</h2>${L.length?L.map(card).join(''):'<div class="card empty">Hakuna rekodi.</div>'}`;};
+  return `<div class="card"><div class="sum">
+      <div><small>Ninadaiwa</small><b class="neg">${fmt(o)}</b></div>
+      <div><small>Ninadai</small><b class="pos">${fmt(w)}</b></div>
+      <div><small>Tofauti</small><b class="${w-o<0?'neg':'pos'}">${fmt(w-o)}</b></div></div></div>
+    <div class="card"><b>➕ Ongeza deni</b>
+      <div class="bigbtns" style="margin:10px 0 0">
+        <button class="out ${debtKind==='owe'?'on':''}" style="font-size:.9rem;padding:14px 4px" onclick="debtKind='owe';renderMore()">💸 Ninadaiwa<br><small>(nimekopa)</small></button>
+        <button class="in ${debtKind==='owed'?'on':''}" style="font-size:.9rem;padding:14px 4px" onclick="debtKind='owed';renderMore()">🤝 Ninadai<br><small>(nimekopesha)</small></button></div>
+      <label for="dn">${debtKind==='owe'?'Nani anakudai?':'Nani anakudaiwa?'}</label><input id="dn" type="text" maxlength="40" placeholder="Jina">
+      <label for="da">Kiasi (TSh)</label><input id="da" type="number" inputmode="numeric" min="0">
+      <label for="dd">Tarehe ya mwisho (si lazima)</label><input id="dd" type="date">
+      <label for="dnt">Maelezo (si lazima)</label><input id="dnt" type="text" maxlength="60">
+      <button class="btn" onclick="addDebt()">Hifadhi deni</button></div>
+    ${sec('💸 Ninadaiwa (madeni yangu)','owe')}
+    ${sec('🤝 Ninadai (wanaonidai)','owed')}`;
+}
+function addDebt(){
+  const name=$('#dn').value.trim(),amount=parseFloat($('#da').value);
+  if(!name){toast('Weka jina');return;}
+  if(!(amount>0)){toast('Weka kiasi sahihi');return;}
+  state.debts.push({id:newId(),kind:debtKind,name,amount,due:$('#dd').value||'',note:$('#dnt').value.trim(),payments:[]});
+  save();toast('✅ Deni limehifadhiwa');renderMore();
+}
+function payDebt(id){
+  const d=state.debts.find(x=>x.id===id);if(!d)return;
+  const left=d.amount-debtPaid(d);
+  const v=parseFloat(prompt((d.kind==='owe'?'Kiasi unacholipa':'Kiasi ulichopokea')+` (TSh). Baki: ${fmt(left)}`,Math.round(left)));
+  if(!(v>0))return;
+  if(v>left){toast('Kiasi kimezidi deni lililobaki');return;}
+  d.payments=d.payments||[];d.payments.push({date:todayStr(),amount:v});
+  if(confirm(d.kind==='owe'?'Rekodi pia kama matumizi?':'Rekodi pia kama mapato?')){
+    const t={id:newId(),type:d.kind==='owe'?'out':'in',amount:v,cat:'Kingine',date:todayStr(),
+      note:(d.kind==='owe'?'Malipo ya deni: ':'Marejesho: ')+d.name};
+    if(t.type==='in')t.split=[...state.split];
+    state.tx.push(t);
+  }
+  save();toast('✅ Imehifadhiwa');renderMore();
+}
+function delDebt(id){
+  if(!confirm('Futa deni hili?'))return;
+  state.debts=state.debts.filter(d=>d.id!==id);save();renderMore();
+}
+
+/* ================= NAKALA RUDUFU ================= */
+function backupNag(){
+  if(state.tx.length<5)return '';
+  const days=state.lastBackup?(Date.now()-new Date(state.lastBackup+'T00:00:00').getTime())/864e5:999;
+  if(days<=30)return '';
+  return `<div class="adv warn no-print"><div class="i">💾</div><div><b>Hifadhi nakala rudufu</b><br>${state.lastBackup?'Nakala ya mwisho ilikuwa zaidi ya siku 30 zilizopita.':'Bado hujahifadhi nakala ya data yako.'}
+    <br><button class="btn sm" onclick="moreTab='data';go('more')">Hifadhi sasa</button></div></div>`;
+}
+function exportBackup(){
+  state.lastBackup=todayStr();save();
+  const payload={app:'PesaYangu',version:2,exported:new Date().toISOString(),data:state};
+  const blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`Pesa-Yangu-Nakala-${todayStr()}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('✅ Nakala rudufu imepakuliwa');renderMore();
+}
+function importBackup(ev){
+  const f=ev.target.files&&ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const obj=JSON.parse(r.result),data=obj&&obj.data?obj.data:obj;
+      if(!data||!Array.isArray(data.tx))throw new Error('bad');
+      data.tx=data.tx.filter(t=>t&&(t.type==='in'||t.type==='out')&&typeof t.amount==='number'&&t.amount>0&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')&&t.cat);
+      data.tx.forEach(t=>{if(!t.id)t.id=newId();});
+      if(!confirm(`Rejesha miamala ${data.tx.length}? Data ya sasa itabadilishwa na ya faili hili.`))return;
+      state=normState(data);save();toast('✅ Data imerejeshwa');renderCurrent();
+    }catch(e){toast('Faili si sahihi. Tumia nakala rudufu ya Pesa Yangu.');}
+    ev.target.value='';
+  };
+  r.readAsText(f);
+}
+function wipeData(){
+  if(!confirm('Futa rekodi ZOTE (mapato, matumizi, bajeti, madeni)? Hili haliwezi kurudishwa.'))return;
+  if(!confirm('Una uhakika kabisa?'))return;
+  state=normState({});save();toast('Data yote imefutwa');renderMore();
+}
+function dataHTML(){
+  const au=getAuth()||{},lb=state.lastBackup;
+  return `<div class="card"><b>💾 Nakala rudufu</b>
+    <div class="note" style="margin:6px 0">Miamala: ${state.tx.length} · Madeni: ${state.debts.length} · ${lb?'Nakala ya mwisho: '+lb:'Bado hujahifadhi nakala.'}</div>
+    <button class="btn" onclick="exportBackup()">⬇ Hifadhi nakala rudufu (JSON)</button>
+    <label class="btn alt" style="text-align:center;cursor:pointer;margin-top:10px;font-size:1.1rem">⬆ Rejesha kutoka faili<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></label>
+    <div class="note" style="margin-top:8px">Tuma faili hilo kwenye Google Drive au WhatsApp ili usipoteze data ukibadilisha simu au kufuta data ya kivinjari. Nakala haina nywila yako.</div></div>
+    <h2>👤 Akaunti</h2>
+    <div class="card"><div>Umeingia kama <b>${esc(au.name||'')}</b></div>
+      <label for="op">Nywila ya sasa</label><input id="op" type="password" autocomplete="current-password">
+      <label for="np">Nywila mpya (angalau herufi 4)</label><input id="np" type="password" autocomplete="new-password">
+      <button class="btn alt" onclick="changePw()">Badilisha nywila</button>
+      <button class="btn" onclick="logout()">🔒 Funga / Toka</button></div>
+    <div class="card"><b class="neg">Eneo la hatari</b>
+      <div class="note" style="margin:4px 0">Kufuta data yote hakuwezi kurudishwa isipokuwa una nakala rudufu.</div>
+      <button class="btn" style="background:var(--red)" onclick="wipeData()">🗑 Futa data yote</button></div>
+    <div class="note" style="text-align:center">Nywila inalinda app kwenye simu hii tu; data haijafichwa kwa usimbaji.</div>`;
+}
+
+/* ================= ZAIDI ================= */
+let moreTab='budget';
+function renderMore(){
+  const tabs=[['budget','💰 Bajeti'],['debts','🤝 Madeni'],['data','💾 Data']];
+  $('#p-more').innerHTML=`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===moreTab?'on':''}" onclick="moreTab='${k}';renderMore()">${n}</button>`).join('')}</div>`
+    +({budget:budgetHTML,debts:debtsHTML,data:dataHTML})[moreTab]();
+}
+
+/* ================= LOGIN ================= */
+const AKEY='pesaYangu_auth';
+function getAuth(){try{return JSON.parse(localStorage.getItem(AKEY));}catch(e){return null;}}
+async function hashPw(salt,pw,alg){
+  const s=salt+':'+pw;
+  if(alg==='sha'){
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;
+  return 'f'+(h>>>0).toString(16);
+}
+function showLock(){
+  document.body.classList.add('locked');
+  const au=getAuth(),L=$('#lock');
+  if(!au){
+    L.innerHTML=`<form class="lockbox" onsubmit="doRegister(event);return false">
+      <div style="text-align:center;font-size:2.4rem">💚</div>
+      <h2 style="text-align:center;margin:4px 0 2px">Pesa Yangu</h2>
+      <div class="note" style="text-align:center">Fungua akaunti yako (inabaki kwenye simu hii tu)</div>
+      <label for="rn">Jina lako</label><input id="rn" type="text" autocomplete="username" maxlength="30">
+      <label for="rp">Nywila (angalau herufi 4)</label><input id="rp" type="password" autocomplete="new-password">
+      <label for="rp2">Rudia nywila</label><input id="rp2" type="password" autocomplete="new-password">
+      <div id="lerr" class="neg" style="min-height:1.4em;margin-top:8px;font-weight:700"></div>
+      <button class="btn" type="submit">Fungua Akaunti</button></form>`;
+    setTimeout(()=>{const e=$('#rn');if(e)e.focus();},50);
+  }else{
+    L.innerHTML=`<form class="lockbox" onsubmit="doLogin(event);return false">
+      <div style="text-align:center;font-size:2.4rem">💚</div>
+      <h2 style="text-align:center;margin:4px 0 2px">Karibu, ${esc(au.name)}</h2>
+      <div class="note" style="text-align:center">Weka nywila yako kuingia Pesa Yangu</div>
+      <label for="lp">Nywila</label><input id="lp" type="password" autocomplete="current-password">
+      <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" onchange="$('#lp').type=this.checked?'text':'password'" style="width:20px;height:20px"> Onyesha nywila</label>
+      <div id="lerr" class="neg" style="min-height:1.4em;margin-top:8px;font-weight:700"></div>
+      <button class="btn" type="submit">Ingia</button>
+      <div style="text-align:center;margin-top:14px"><a href="#" onclick="forgotPw();return false" class="note">Nimesahau nywila</a></div></form>`;
+    setTimeout(()=>{const e=$('#lp');if(e)e.focus();},50);
+  }
+}
+async function doRegister(e){
+  if(e)e.preventDefault();
+  const n=$('#rn').value.trim(),p=$('#rp').value,p2=$('#rp2').value,er=$('#lerr');
+  if(!n){er.textContent='Weka jina lako.';return;}
+  if(p.length<4){er.textContent='Nywila iwe na angalau herufi 4.';return;}
+  if(p!==p2){er.textContent='Nywila hazifanani.';return;}
+  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  const alg=(window.crypto&&crypto.subtle)?'sha':'djb';
+  const hash=await hashPw(salt,p,alg);
+  try{localStorage.setItem(AKEY,JSON.stringify({name:n,salt,alg,hash}));}catch(x){er.textContent='Imeshindwa kuhifadhi akaunti.';return;}
+  unlock();
+}
+async function doLogin(e){
+  if(e)e.preventDefault();
+  const au=getAuth(),pw=$('#lp').value;
+  if(!au){showLock();return;}
+  let h='';
+  try{h=await hashPw(au.salt,pw,au.alg);}catch(x){}
+  if(h&&h===au.hash)unlock();
+  else{$('#lerr').textContent='Nywila si sahihi. Jaribu tena.';$('#lp').select();}
+}
+function unlock(){try{sessionStorage.setItem('py_sess','1');}catch(e){}start();}
+function logout(){try{sessionStorage.removeItem('py_sess');}catch(e){}showLock();}
+function forgotPw(){
+  if(!confirm('Ukisahau nywila, njia pekee ni kufuta akaunti NA data yote ya app hii kwenye simu hii. Unataka kuendelea?'))return;
+  if(!confirm('Una uhakika? Rekodi zote zitapotea.'))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(AKEY);sessionStorage.removeItem('py_sess');}catch(e){}
+  state=normState({});showLock();
+}
+async function changePw(){
+  const au=getAuth(),o=$('#op').value,n=$('#np').value;
+  let h='';try{h=await hashPw(au.salt,o,au.alg);}catch(x){}
+  if(h!==au.hash){toast('Nywila ya sasa si sahihi');return;}
+  if(n.length<4){toast('Nywila mpya iwe na angalau herufi 4');return;}
+  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  const nh=await hashPw(salt,n,au.alg);
+  localStorage.setItem(AKEY,JSON.stringify({name:au.name,salt,alg:au.alg,hash:nh}));
+  $('#op').value='';$('#np').value='';toast('✅ Nywila imebadilishwa');
+}
+
+/* ================= START ================= */
+function start(){
+  document.body.classList.remove('locked');
+  $('#hdate').textContent=longDate(new Date());
+  go('home');
+}
+try{
+  if(sessionStorage.getItem('py_sess')==='1'&&getAuth())start();else showLock();
+}catch(e){showLock();}
+</script>
+</body>
+</html>
