@@ -110,7 +110,19 @@ body.locked header,body.locked main,body.locked nav{display:none}
 body.locked{padding-bottom:0}
 .lockbox{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .hbtns{display:flex;gap:8px;align-items:center}
-#lockBtn{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:1rem}
+#lockBtn,#helpBtn{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:1rem}
+details.hp{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.hp summary{padding:14px;font-weight:800;font-size:1rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;color:var(--gd)}
+details.hp summary::-webkit-details-marker{display:none}
+details.hp summary::after{content:'＋';color:var(--g);font-weight:800}
+details.hp[open] summary::after{content:'－'}
+details.hp[open] summary{background:var(--gl)}
+details.hp .bd{padding:4px 14px 14px;font-size:.95rem}
+details.hp .bd p{margin:8px 0}
+details.hp .bd ol,details.hp .bd ul{margin:6px 0;padding-left:22px}
+details.hp .bd li{margin:5px 0}
+.hp .tip{background:var(--amberl);border-left:4px solid #e0a100;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.9rem}
+.hp .go{display:inline-block;margin-top:4px;color:var(--g);font-weight:800;text-decoration:none;border:1.5px solid var(--g);border-radius:20px;padding:6px 14px;font-size:.88rem}
 .chnrow{display:flex;gap:8px;flex-wrap:wrap}
 #p-more .tabs{flex-wrap:wrap}
 #p-more .tabs button{font-size:.8rem;padding:10px 2px;flex:1 1 30%}
@@ -118,6 +130,14 @@ body.locked{padding-bottom:0}
 .catrow:last-child{border-bottom:0}
 .catrow .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .catrow button{border:0;background:var(--gl);border-radius:10px;width:44px;height:44px;font-size:1.1rem}
+.crbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px 0;text-align:left;font-family:inherit;font-size:1rem;color:var(--txt)}
+.crbtn .nm{flex:1;min-width:0;font-weight:700}
+.crbtn .nm small,.crbtn .am small{display:block;font-weight:400;color:var(--mut);font-size:.75rem}
+.crbtn .am{font-weight:800;text-align:right;white-space:nowrap}
+.trend{display:flex;align-items:flex-end;gap:3px;height:130px}
+.trend .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.trend .b{width:100%;border-radius:4px 4px 0 0}
+.trend small{font-size:.58rem;color:var(--mut);height:14px;line-height:14px;white-space:nowrap}
 .addrow{display:flex;gap:8px;margin-top:10px}
 .addrow input{flex:1;min-width:0}
 .addrow button{border:0;background:var(--g);color:#fff;border-radius:12px;padding:0 18px;font-size:1rem;font-weight:800}
@@ -144,7 +164,7 @@ body.locked{padding-bottom:0}
 
 <header>
   <div><h1>💚 Pesa Yangu</h1><small id="hdate"></small></div>
-  <div class="hbtns"><button id="installBtn" onclick="installApp()">⬇ Weka kama App</button><button id="lockBtn" onclick="logout()" aria-label="Funga app">🔒</button></div>
+  <div class="hbtns"><button id="installBtn" onclick="installApp()">⬇ Weka kama App</button><button id="helpBtn" onclick="openHelp()" aria-label="Msaada na maelekezo">❓</button><button id="lockBtn" onclick="logout()" aria-label="Funga app">🔒</button></div>
 </header>
 
 <main>
@@ -227,6 +247,7 @@ function normState0(s){
   const rm=(s.remind&&typeof s.remind==='object')?s.remind:{};
   return {tx:Array.isArray(s.tx)?s.tx:[],
     cats:{in:normCatList(s.cats&&s.cats.in,DEF_IN),out:normCatList(s.cats&&s.cats.out,DEF_OUT)},
+    seenHelp:!!s.seenHelp,
     remind:{on:!!rm.on,time:/^\d{2}:\d{2}$/.test(rm.time||'')?rm.time:'20:00',lastShown:rm.lastShown||''},
     split:(Array.isArray(s.split)&&s.split.length===3)?s.split:[70,20,10],
     budget:(s.budget&&typeof s.budget==='object')?s.budget:{},
@@ -243,6 +264,20 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayStr=()=>ymd(new Date());
 const fmt=n=>Math.round(n).toLocaleString('en-US');
+const parseNum=v=>parseFloat(String(v==null?'':v).replace(/[,\s]/g,''));          // "1,250,000" -> 1250000
+const fmtIn=n=>(n===''||n==null||isNaN(Number(n))||Number(n)===0)?'':Math.round(Number(n)).toLocaleString('en-US');
+// Tenganisha tarakimu kwa comma wakati wa kuandika (kwa kila kisanduku chenye data-money)
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!el||!el.dataset||el.dataset.money===undefined)return;
+  const pos=el.selectionStart==null?el.value.length:el.selectionStart;
+  const before=el.value.slice(0,pos).replace(/\D/g,'').length;
+  const digits=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,15);
+  const f=digits?Number(digits).toLocaleString('en-US'):'';
+  el.value=f;
+  let c=0,np=0;while(np<f.length&&c<before){if(/\d/.test(f[np]))c++;np++;}
+  try{el.setSelectionRange(np,np);}catch(_){}
+},true);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const longDate=d=>DAYS[(d.getDay()+6)%7]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
@@ -325,6 +360,7 @@ function renderHome(){
     </div>
     ${row('Wiki hii',w)}
     ${row('Mwezi huu',m)}
+    ${helpBanner()}
     ${remindBanner()}
     ${backupNag()}
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
@@ -361,7 +397,7 @@ function renderAdd(){
     </div>
     <div class="card">
       <label for="amt">Kiasi (TSh)</label>
-      <input id="amt" type="number" inputmode="numeric" min="0" placeholder="Mfano: 50000" value="${esc(keepAmt)}">
+      <input id="amt" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="Mfano: 50,000" value="${esc(keepAmt)}">
       <label>${addType==='in'?'Chanzo cha pesa':'Imetumika kwa nini?'}</label>
       <div class="chips">${cats.map(c=>`<button type="button" class="chip ${c===addCat?'on':''}" onclick="setCat('${c}')">${esc(c)}</button>`).join('')}</div>
       <div class="addrow"><input id="ncat" type="text" maxlength="20" placeholder="+ Kundi jipya (andika jina)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCatInline();}"><button type="button" onclick="addCatInline()">Ongeza</button></div>
@@ -385,7 +421,7 @@ function addCatInline(){
   toast(`✅ Kundi "${n}" limeongezwa na kuchaguliwa`);renderAdd();
 }
 function saveTx(){
-  const amount=parseFloat($('#amt').value);
+  const amount=parseNum($('#amt').value);
   const date=$('#dt').value||todayStr();
   if(!(amount>0)){toast('Weka kiasi sahihi kwanza');$('#amt').focus();return;}
   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:addType,amount,cat:addCat,date,note:$('#note').value.trim()};
@@ -559,7 +595,93 @@ function renderAdvice(){
 let rep={y:new Date().getFullYear(),m:new Date().getMonth()},selDay=null;
 function repMove(n){rep.m+=n;if(rep.m<0){rep.m=11;rep.y--;}if(rep.m>11){rep.m=0;rep.y++;}selDay=null;renderReport();}
 function monthList(){return inRange(ymd(new Date(rep.y,rep.m,1)),ymd(new Date(rep.y,rep.m+1,0)));}
-function renderReport(){
+let repMode='sum';
+function repTabs(){
+  return `<div class="tabs no-print"><button class="${repMode==='sum'?'on':''}" onclick="repMode='sum';renderReport()">📊 Muhtasari</button><button class="${repMode==='cat'?'on':''}" onclick="repMode='cat';renderReport()">🏷 Kwa Kundi</button></div>`;
+}
+function renderReport(){if(repMode==='cat')renderCatReport();else renderReportMonth();}
+
+/* ---- Ripoti kwa kundi: siku / wiki / mwezi / mwaka ---- */
+let cr={p:'month',off:0,type:'out',open:-1};
+let crCats=[];
+const PNAME={day:'Siku',week:'Wiki',month:'Mwezi',year:'Mwaka'};
+function crRange(){
+  const t=new Date(),sh=d=>d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3);
+  if(cr.p==='day'){const d=addDays(t,cr.off);return {a:ymd(d),b:ymd(d),label:longDate(d)};}
+  if(cr.p==='week'){const m=addDays(mondayOf(t),7*cr.off),e=addDays(m,6);return {a:ymd(m),b:ymd(e),label:`${sh(m)} – ${sh(e)} ${e.getFullYear()}`};}
+  if(cr.p==='month'){const d=new Date(t.getFullYear(),t.getMonth()+cr.off,1);return {a:ymd(d),b:ymd(new Date(d.getFullYear(),d.getMonth()+1,0)),label:MONTHS[d.getMonth()]+' '+d.getFullYear()};}
+  const y=t.getFullYear()+cr.off;return {a:y+'-01-01',b:y+'-12-31',label:'Mwaka '+y};
+}
+function crSet(k,v){cr[k]=v;if(k==='p')cr.off=0;cr.open=-1;renderCatReport();}
+function crOpen(i){cr.open=(cr.open===i)?-1:i;renderCatReport();}
+function crTrend(sel,R){
+  const sum=f=>sel.filter(f).reduce((s,t)=>s+t.amount,0);
+  let bk=[];
+  if(cr.p==='week'){const m=parseD(R.a);for(let i=0;i<7;i++){const s=ymd(addDays(m,i));bk.push({l:DAYS3[i],v:sum(t=>t.date===s)});}}
+  else if(cr.p==='month'){const d0=parseD(R.a),n=daysInMonth(d0.getFullYear(),d0.getMonth());
+    for(let d=1;d<=n;d++){const s=d0.getFullYear()+'-'+pad(d0.getMonth()+1)+'-'+pad(d);bk.push({l:(d===1||d%5===0)?String(d):'',v:sum(t=>t.date===s)});}}
+  else if(cr.p==='year'){const y=R.a.slice(0,4);for(let m=0;m<12;m++){const pre=y+'-'+pad(m+1);bk.push({l:MONTHS[m].slice(0,3),v:sum(t=>t.date.startsWith(pre))});}}
+  else return '';
+  const mx=Math.max(1,...bk.map(b=>b.v)),col=cr.type==='out'?'var(--red)':'var(--g)';
+  return `<h2>📈 Mwenendo</h2><div class="card"><div class="trend">${bk.map(b=>`<div class="col" title="${fmt(b.v)}"><div class="b" style="height:${b.v?Math.max(3,b.v/mx*100):0}%;background:${col}"></div><small>${b.l}</small></div>`).join('')}</div>
+    <div class="note" style="margin-top:6px">Kiwango cha juu: ${fmt(mx)}</div></div>`;
+}
+function renderCatReport(){
+  const R=crRange(),list=inRange(R.a,R.b),inc=tot(list,'in'),exp=tot(list,'out');
+  const sel=list.filter(t=>t.type===cr.type),total=sel.reduce((s,t)=>s+t.amount,0);
+  const map={};sel.forEach(t=>{const m=map[t.cat]||(map[t.cat]={v:0,n:0});m.v+=t.amount;m.n++;});
+  crCats=Object.entries(map).sort((a,b)=>b[1].v-a[1].v);
+  const word=cr.type==='out'?'Matumizi':'Mapato';
+  const rows=crCats.map(([c,m],i)=>{
+    const pc=total?m.v/total*100:0,col=colorOf(c);
+    const det=cr.open===i?`<div style="padding:4px 0 8px 18px">${sel.filter(t=>t.cat===c).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>txRow(t,true)).join('')}</div>`:'';
+    return `<div style="border-bottom:1px solid var(--line);padding:8px 0">
+      <button class="crbtn" onclick="crOpen(${i})"><span class="dot" style="background:${col}"></span>
+        <span class="nm">${esc(c)}<small>${m.n} ${m.n===1?'muamala':'miamala'} ${cr.open===i?'▲':'▼'}</small></span>
+        <span class="am">${fmt(m.v)}<small>${pc.toFixed(1)}%</small></span></button>
+      <div class="bar" style="height:10px;margin:6px 0 0"><i style="width:${pc}%;background:${col}"></i></div>${det}</div>`;
+  }).join('');
+  $('#p-report').innerHTML=`${repTabs()}
+    <div class="printonly">Pesa Yangu — Ripoti ya ${word} kwa Kundi: ${R.label}</div>
+    <div class="tabs no-print">${Object.keys(PNAME).map(k=>`<button class="${cr.p===k?'on':''}" onclick="crSet('p','${k}')">${PNAME[k]}</button>`).join('')}</div>
+    <div class="monthnav no-print"><button onclick="crSet('off',cr.off-1)" aria-label="Iliyopita">‹</button><b style="text-align:center">${R.label}</b><button onclick="crSet('off',cr.off+1)" aria-label="Ijayo" ${cr.off>=0?'disabled style="opacity:.35"':''}>›</button></div>
+    <div class="card"><div class="sum">
+      <div><small>Mapato</small><b class="pos">${fmt(inc)}</b></div>
+      <div><small>Matumizi</small><b class="neg">${fmt(exp)}</b></div>
+      <div><small>Salio</small><b class="${inc-exp<0?'neg':'pos'}">${fmt(inc-exp)}</b></div></div></div>
+    <div class="tabs no-print"><button class="${cr.type==='out'?'on':''}" onclick="crSet('type','out')">➖ Matumizi</button><button class="${cr.type==='in'?'on':''}" onclick="crSet('type','in')">➕ Mapato</button></div>
+    <h2>🥧 ${word} kwa kundi</h2>
+    <div class="card">${crCats.length
+      ?`<div style="text-align:center"><canvas id="pie2" style="width:260px;height:260px;max-width:100%"></canvas></div>
+        <div style="text-align:center;font-weight:800;margin:4px 0 10px">Jumla: ${fmt(total)}</div>${rows}`
+      :`<div class="empty">Hakuna ${word.toLowerCase()} kwa kipindi hiki.</div>`}</div>
+    ${crTrend(sel,R)}
+    <div class="no-print">
+      <button class="btn" onclick="crDownload()">⬇ Pakua Ripoti (Excel/CSV)</button>
+      <button class="btn alt" onclick="window.print()">🖨 Print / Hifadhi PDF</button></div>`;
+  if(crCats.length)drawPie(crCats.map(([c,m])=>[c,m.v]),total,'pie2',word);
+}
+function crDownload(){
+  const R=crRange(),list=inRange(R.a,R.b).sort((a,b)=>a.date.localeCompare(b.date));
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  let csv=`Ripoti kwa Kundi,${q(R.label)}\n\nAina,Kundi,Idadi,Jumla (TSh),Asilimia\n`;
+  ['in','out'].forEach(ty=>{
+    const L=list.filter(t=>t.type===ty),T=L.reduce((s,t)=>s+t.amount,0),m={};
+    L.forEach(t=>{const x=m[t.cat]||(m[t.cat]={v:0,n:0});x.v+=t.amount;x.n++;});
+    Object.entries(m).sort((a,b)=>b[1].v-a[1].v).forEach(([c,x])=>{csv+=[ty==='in'?'Mapato':'Matumizi',q(c),x.n,x.v,(T?x.v/T*100:0).toFixed(1)+'%'].join(',')+'\n';});
+    csv+=`${ty==='in'?'Jumla ya Mapato':'Jumla ya Matumizi'},,${L.length},${T},\n`;
+  });
+  csv+='\nTarehe,Aina,Kundi,Kiasi (TSh),Maelezo\n';
+  list.forEach(t=>{csv+=[t.date,t.type==='in'?'Mapato':'Matumizi',q(t.cat),t.amount,q(t.note)].join(',')+'\n';});
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Pesa-Yangu-Makundi-${PNAME[cr.p]}-${R.a}.csv`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Ripoti imepakuliwa');
+}
+function renderReportMonth(){
   const list=monthList(),inc=tot(list,'in'),exp=tot(list,'out');
   const cats=catTotals(list);
   const top5=list.filter(t=>t.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,5);
@@ -576,7 +698,7 @@ function renderReport(){
     cal+=`<button class="d ${s===ts?'today':''} ${s===selDay?'sel':''}" style="${bg}" onclick="selDay='${s}';renderReport()"><b>${d}</b><span>${v?(v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':v):''}</span></button>`;
   }
   const dayList=selDay?list.filter(t=>t.date===selDay):[];
-  $('#p-report').innerHTML=`
+  $('#p-report').innerHTML=`${repTabs()}
     <div class="printonly">Pesa Yangu — Ripoti ya ${MONTHS[rep.m]} ${rep.y}</div>
     <div class="monthnav"><button onclick="repMove(-1)" aria-label="Mwezi uliopita">‹</button><b>${MONTHS[rep.m]} ${rep.y}</b><button onclick="repMove(1)" aria-label="Mwezi ujao">›</button></div>
     <div class="card"><div class="sum">
@@ -609,8 +731,8 @@ function renderReport(){
     </div>`;
   if(cats.length)drawPie(cats,exp);
 }
-function drawPie(cats,total){
-  const cv=$('#pie');if(!cv)return;
+function drawPie(cats,total,id,label){
+  const cv=$('#'+(id||'pie'));if(!cv)return;
   const size=260,dpr=window.devicePixelRatio||1;
   cv.width=size*dpr;cv.height=size*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -624,7 +746,7 @@ function drawPie(cats,total){
     ang+=a;
   });
   x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle='#fff';x.fill();
-  x.fillStyle='#5d6f64';x.font='13px system-ui,sans-serif';x.textAlign='center';x.fillText('Matumizi',cx,cy-10);
+  x.fillStyle='#5d6f64';x.font='13px system-ui,sans-serif';x.textAlign='center';x.fillText(label||'Matumizi',cx,cy-10);
   x.fillStyle='#1c2b22';x.font='bold 18px system-ui,sans-serif';x.fillText(fmt(total),cx,cy+14);
 }
 function downloadReport(){
@@ -690,16 +812,16 @@ function changeCard(d){
       <div><small>Ya kesho (imetengwa)</small><b>${fmt(tomorrow)}</b></div>
       <div><small>Mapato ya leo</small><b>${fmt(d.i)}</b></div></div>
     <label for="chn" style="margin-top:6px">Tenga chenchi ya kesho (kutoka mapato ya leo)</label>
-    <input id="chn" type="number" inputmode="numeric" min="0" placeholder="Mfano: 10000" value="${tomorrow||''}">
+    <input id="chn" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="Mfano: 10,000" value="${fmtIn(tomorrow)}">
     <div class="chnrow" style="margin-top:8px">
       <button class="btn sm alt" onclick="chnQuick(${Math.round(today)})">Rudia ya leo (${fmt(today)})</button>
       <button class="btn sm alt" onclick="chnQuick(${Math.round(d.i*0.1)})">10% ya mapato (${fmt(d.i*0.1)})</button></div>
     <button class="btn" style="margin-top:10px" onclick="saveChange()">Hifadhi chenchi ya kesho</button>
     <div class="note" style="margin-top:8px">Chenchi si matumizi. Inatolewa kwenye salio linalopatikana, na kesho inaonekana kama "Chenchi ya leo".</div></div>`;
 }
-function chnQuick(v){$('#chn').value=v;}
+function chnQuick(v){$('#chn').value=fmtIn(v);}
 function saveChange(){
-  const v=parseFloat($('#chn').value)||0,inc=periodSummary('day').i;
+  const v=parseNum($('#chn').value)||0,inc=periodSummary('day').i;
   if(v<0){toast('Weka kiasi sahihi');return;}
   if(v>inc){toast(`Chenchi inatokana na mapato ya leo (TSh ${fmt(inc)}). Weka kiasi kidogo zaidi.`);return;}
   const t=todayStr();
@@ -728,7 +850,7 @@ function budgetHTML(){
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${c}</b><span class="note">Umetumia ${fmt(sp)}</span></div>
       ${bd?`<div class="bar"><i class="${pc>100?'over':pc>=80?'warnbar':''}" style="width:${Math.min(100,pc)}%"></i></div>
       <div class="note">${pc>100?'⚠ Umevuka kwa '+fmt(sp-bd):'Zimebaki '+fmt(bd-sp)+' ('+pc.toFixed(0)+'%)'}</div>`:''}
-      <input id="bd${i}" type="number" inputmode="numeric" min="0" placeholder="Bajeti ya mwezi (TSh)" value="${bd||''}" style="margin-top:6px"></div>`;
+      <input id="bd${i}" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="Bajeti ya mwezi (TSh)" value="${fmtIn(bd)}" style="margin-top:6px"></div>`;
   }).join('');
   return `<div class="card"><div class="note">Bajeti ya ${MONTHS[new Date().getMonth()]} (makundi yenye bajeti)</div>
     <div class="sum" style="margin-top:6px"><div><small>Bajeti</small><b>${fmt(tb)}</b></div><div><small>Imetumika</small><b class="neg">${fmt(ts)}</b></div><div><small>Imebaki</small><b class="${tb-ts<0?'neg':'pos'}">${fmt(tb-ts)}</b></div></div></div>
@@ -737,7 +859,7 @@ function budgetHTML(){
     <div class="note" style="margin-top:8px">Acha tupu kama hutaki bajeti kwa kundi hilo. Utapewa onyo ukifikia 80% na ukivuka.</div></div>`;
 }
 function saveBudget(){
-  CATS_OUT.forEach((c,i)=>{const v=parseFloat($('#bd'+i).value)||0;if(v>0)state.budget[c]=v;else delete state.budget[c];});
+  CATS_OUT.forEach((c,i)=>{const v=parseNum($('#bd'+i).value)||0;if(v>0)state.budget[c]=v;else delete state.budget[c];});
   save();toast('✅ Bajeti imehifadhiwa');renderMore();
 }
 
@@ -778,7 +900,7 @@ function debtsHTML(){
         <button class="out ${debtKind==='owe'?'on':''}" style="font-size:.9rem;padding:14px 4px" onclick="debtKind='owe';renderMore()">💸 Ninadaiwa<br><small>(nimekopa)</small></button>
         <button class="in ${debtKind==='owed'?'on':''}" style="font-size:.9rem;padding:14px 4px" onclick="debtKind='owed';renderMore()">🤝 Ninadai<br><small>(nimekopesha)</small></button></div>
       <label for="dn">${debtKind==='owe'?'Nani anakudai?':'Nani anakudaiwa?'}</label><input id="dn" type="text" maxlength="40" placeholder="Jina">
-      <label for="da">Kiasi (TSh)</label><input id="da" type="number" inputmode="numeric" min="0">
+      <label for="da">Kiasi (TSh)</label><input id="da" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="Mfano: 100,000">
       <label for="dd">Tarehe ya mwisho (si lazima)</label><input id="dd" type="date">
       <label for="dnt">Maelezo (si lazima)</label><input id="dnt" type="text" maxlength="60">
       <button class="btn" onclick="addDebt()">Hifadhi deni</button></div>
@@ -786,7 +908,7 @@ function debtsHTML(){
     ${sec('🤝 Ninadai (wanaonidai)','owed')}`;
 }
 function addDebt(){
-  const name=$('#dn').value.trim(),amount=parseFloat($('#da').value);
+  const name=$('#dn').value.trim(),amount=parseNum($('#da').value);
   if(!name){toast('Weka jina');return;}
   if(!(amount>0)){toast('Weka kiasi sahihi');return;}
   state.debts.push({id:newId(),kind:debtKind,name,amount,due:$('#dd').value||'',note:$('#dnt').value.trim(),payments:[]});
@@ -795,7 +917,7 @@ function addDebt(){
 function payDebt(id){
   const d=state.debts.find(x=>x.id===id);if(!d)return;
   const left=d.amount-debtPaid(d);
-  const v=parseFloat(prompt((d.kind==='owe'?'Kiasi unacholipa':'Kiasi ulichopokea')+` (TSh). Baki: ${fmt(left)}`,Math.round(left)));
+  const v=parseNum(prompt((d.kind==='owe'?'Kiasi unacholipa':'Kiasi ulichopokea')+` (TSh). Baki: ${fmt(left)}`,fmtIn(left)));
   if(!(v>0))return;
   if(v>left){toast('Kiasi kimezidi deni lililobaki');return;}
   d.payments=d.payments||[];d.payments.push({date:todayStr(),amount:v});
@@ -819,7 +941,7 @@ function openModal(title,fields,onSave){
   o.innerHTML=`<form class="sheet"><h2 style="margin-top:0">${title}</h2>`
     +fields.map(f=>`<label for="m_${f.id}">${f.label}</label>`+(f.type==='select'
       ?`<select id="m_${f.id}">${f.options.map(op=>`<option value="${esc(op)}" ${op===f.value?'selected':''}>${esc(op)}</option>`).join('')}</select>`
-      :`<input id="m_${f.id}" type="${f.type}" ${f.attrs||''} value="${esc(f.value)}">`)).join('')
+      :`<input id="m_${f.id}" type="${f.type}" ${f.money?'data-money inputmode="numeric" autocomplete="off"':''} ${f.attrs||''} value="${esc(f.money?fmtIn(f.value):f.value)}">`)).join('')
     +`<div id="merr" class="neg" style="min-height:1.4em;margin-top:8px;font-weight:700"></div>
     <button class="btn" type="submit" style="margin-top:6px">Hifadhi mabadiliko</button>
     <button class="btn alt" type="button" id="mcancel">Ghairi</button></form>`;
@@ -838,12 +960,12 @@ function editTx(id){
   const t=state.tx.find(x=>String(x.id)===String(id));if(!t)return;
   const list=[...catList(t.type)];if(!list.includes(t.cat))list.unshift(t.cat);
   openModal(t.type==='in'?'✏️ Hariri Mapato':'✏️ Hariri Matumizi',[
-    {id:'amt',label:'Kiasi (TSh)',type:'number',attrs:'inputmode="numeric" min="0"',value:t.amount},
+    {id:'amt',label:'Kiasi (TSh)',type:'text',money:true,value:t.amount},
     {id:'cat',label:t.type==='in'?'Chanzo':'Imetumika kwa nini?',type:'select',options:list,value:t.cat},
     {id:'dt',label:'Tarehe',type:'date',value:t.date},
     {id:'note',label:'Maelezo',type:'text',attrs:'maxlength="60"',value:t.note||''}
   ],v=>{
-    const a=parseFloat(v.amt);
+    const a=parseNum(v.amt);
     if(!(a>0))return 'Weka kiasi sahihi.';
     if(!/^\d{4}-\d{2}-\d{2}$/.test(v.dt))return 'Weka tarehe sahihi.';
     t.amount=a;t.cat=v.cat;t.date=v.dt;t.note=v.note.trim();
@@ -855,10 +977,10 @@ function editGoal(id){
   openModal('✏️ Hariri Lengo',[
     {id:'icon',label:'Alama',type:'select',options:GOAL_ICONS,value:g.icon||'🎯'},
     {id:'name',label:'Jina la lengo',type:'text',attrs:'maxlength="40"',value:g.name},
-    {id:'target',label:'Kiasi cha lengo (TSh)',type:'number',attrs:'inputmode="numeric" min="0"',value:g.target},
+    {id:'target',label:'Kiasi cha lengo (TSh)',type:'text',money:true,value:g.target},
     {id:'due',label:'Tarehe ya kulifikia (acha tupu kama hakuna)',type:'date',value:g.due||''}
   ],v=>{
-    const name=v.name.trim(),target=parseFloat(v.target);
+    const name=v.name.trim(),target=parseNum(v.target);
     if(!name)return 'Weka jina la lengo.';
     if(!(target>0))return 'Weka kiasi sahihi cha lengo.';
     if(v.due&&v.due<=todayStr()&&v.due!==g.due)return 'Tarehe iwe baada ya leo.';
@@ -870,11 +992,11 @@ function editDebt(id){
   const d=state.debts.find(x=>x.id===id);if(!d)return;
   openModal('✏️ Hariri Deni',[
     {id:'name',label:d.kind==='owe'?'Nani anakudai?':'Nani anakudaiwa?',type:'text',attrs:'maxlength="40"',value:d.name},
-    {id:'amount',label:'Kiasi cha deni (TSh)',type:'number',attrs:'inputmode="numeric" min="0"',value:d.amount},
+    {id:'amount',label:'Kiasi cha deni (TSh)',type:'text',money:true,value:d.amount},
     {id:'due',label:'Tarehe ya mwisho',type:'date',value:d.due||''},
     {id:'note',label:'Maelezo',type:'text',attrs:'maxlength="60"',value:d.note||''}
   ],v=>{
-    const name=v.name.trim(),amount=parseFloat(v.amount),paid=debtPaid(d);
+    const name=v.name.trim(),amount=parseNum(v.amount),paid=debtPaid(d);
     if(!name)return 'Weka jina.';
     if(!(amount>0))return 'Weka kiasi sahihi.';
     if(amount<paid)return `Kiasi hakiwezi kuwa chini ya kilichokwisha lipwa (${fmt(paid)}).`;
@@ -942,9 +1064,9 @@ function goalsHTML(){
       <label>Chagua alama</label>
       <div class="icons">${GOAL_ICONS.map(i=>`<button type="button" class="${i===goalIcon?'on':''}" onclick="goalIcon='${i}';gKeep();renderMore()">${i}</button>`).join('')}</div>
       <label for="gn">Jina la lengo</label><input id="gn" type="text" maxlength="40" placeholder="Mfano: Kununua pikipiki" value="${esc(gDraft.n)}" oninput="gDraft.n=this.value">
-      <label for="gt">Kiasi cha lengo (TSh)</label><input id="gt" type="number" inputmode="numeric" min="0" placeholder="Mfano: 2000000" value="${esc(gDraft.t)}" oninput="gDraft.t=this.value">
+      <label for="gt">Kiasi cha lengo (TSh)</label><input id="gt" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="Mfano: 2,000,000" value="${esc(gDraft.t)}" oninput="gDraft.t=this.value">
       <label for="gd">Tarehe ya kulifikia (si lazima)</label><input id="gd" type="date" value="${esc(gDraft.d)}" oninput="gDraft.d=this.value">
-      <label for="gs">Tayari ninacho (si lazima)</label><input id="gs" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(gDraft.s)}" oninput="gDraft.s=this.value">
+      <label for="gs">Tayari ninacho (si lazima)</label><input id="gs" data-money type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(gDraft.s)}" oninput="gDraft.s=this.value">
       <button class="btn" onclick="addGoal()">Hifadhi lengo</button></div>
     <h2>🎯 Malengo yangu</h2>
     ${state.goals.length?state.goals.map(card).join(''):'<div class="card empty">Bado huna lengo. Weka la kwanza hapo juu!</div>'}`;
@@ -952,7 +1074,7 @@ function goalsHTML(){
 let gDraft={n:'',t:'',d:'',s:''};
 function gKeep(){}
 function addGoal(){
-  const name=gDraft.n.trim(),target=parseFloat(gDraft.t),start=parseFloat(gDraft.s)||0;
+  const name=gDraft.n.trim(),target=parseNum(gDraft.t),start=parseNum(gDraft.s)||0;
   if(!name){toast('Weka jina la lengo');return;}
   if(!(target>0)){toast('Weka kiasi sahihi cha lengo');return;}
   if(start>target){toast('Kiasi ulicho nacho kimezidi lengo');return;}
@@ -965,7 +1087,7 @@ function addGoal(){
 function goalAdd(id,sign){
   const g=state.goals.find(x=>x.id===id);if(!g)return;
   const s=goalSaved(g),max=sign>0?g.target-s:s;
-  const v=parseFloat(prompt((sign>0?'Kiasi unachoweka':'Kiasi unachotoa')+` (TSh) kwa "${g.name}". Kikomo: ${fmt(max)}`,''));
+  const v=parseNum(prompt((sign>0?'Kiasi unachoweka':'Kiasi unachotoa')+` (TSh) kwa "${g.name}". Kikomo: ${fmt(max)}`,''));
   if(!(v>0))return;
   if(v>max+0.001){toast('Kiasi kimezidi kikomo ('+fmt(max)+')');return;}
   g.contribs=g.contribs||[];g.contribs.push({date:todayStr(),amount:sign*v});
@@ -1168,12 +1290,100 @@ function remindHTML(){
     <button class="btn alt" onclick="downloadICS()">⬇ Ongeza kwenye kalenda ya simu</button></div>`;
 }
 
+/* ================= MSAADA / MAELEKEZO ================= */
+function openHelp(){
+  state.seenHelp=true;save();moreTab='help';go('more');
+}
+function helpBanner(){
+  if(state.seenHelp)return '';
+  return `<div class="adv good no-print"><div class="i">👋</div><div><b>Karibu Pesa Yangu!</b><br>Soma maelekezo mafupi ya jinsi ya kutumia app hii kupata faida zaidi.
+    <br><button class="btn sm" onclick="openHelp()">📖 Soma maelekezo</button><button class="btn sm alt" onclick="state.seenHelp=true;save();renderHome()">Funga</button></div></div>`;
+}
+function jump(p,tab){if(tab)moreTab=tab;go(p);return false;}
+function helpHTML(){
+  const J=(p,t,txt)=>`<a href="#" class="go" onclick="return jump('${p}'${t?",'"+t+"'":''})">${txt} ›</a>`;
+  const S=(ic,title,body,open)=>`<details class="hp"${open?' open':''}><summary><span>${ic} ${title}</span></summary><div class="bd">${body}</div></details>`;
+  return `<div class="card" style="background:var(--gl)"><b style="font-size:1.1rem">📖 Maelekezo ya kutumia Pesa Yangu</b>
+    <div class="note" style="margin-top:6px">Gusa kichwa cha habari kusoma. Pesa Yangu inakusaidia kuandika pesa inayoingia na kutoka, kuigawanya kwa akili, kuweka malengo na kupata ushauri. Data yote iko kwenye simu yako tu.</div></div>`
+  +S('🚀','Kuanza haraka (hatua 5)',`<ol>
+      <li><b>Fungua akaunti:</b> weka jina na nywila (angalau herufi 4) mara ya kwanza.</li>
+      <li><b>Andika mapato:</b> bonyeza <b>+ Ingiza Pesa</b>, weka kiasi na chanzo, kisha Hifadhi.</li>
+      <li><b>Andika matumizi:</b> bonyeza <b>− Toa Pesa</b> kila unapotumia pesa.</li>
+      <li><b>Angalia Mwanzo:</b> utaona uliyoingiza, uliyotumia na kilichobaki leo.</li>
+      <li><b>Soma Ushauri:</b> mwisho wa siku au wiki, fungua 💡 Ushauri.</li></ol>
+      <div class="tip">💡 Siri ya mafanikio: andika <b>kila siku</b>, hata matumizi madogo. Washa ukumbusho ili usisahau.</div>`,true)
+  +S('🔐','Nywila na usalama',`<ul><li>Nywila inalinda app kwenye simu hii. Bonyeza <b>🔒</b> juu kufunga app ukimaliza.</li>
+      <li>Kubadilisha nywila: Zaidi → 💾 Data → Akaunti.</li>
+      <li><b>Ukisahau nywila,</b> njia pekee ni kufuta akaunti na data yote. Kwa hiyo hifadhi <b>nakala rudufu</b> mara kwa mara.</li>
+      <li>Data haijasimbwa kwa usimbaji; usimpe mtu simu ikiwa imefunguliwa.</li></ul>`)
+  +S('🏠','Ukurasa wa Mwanzo',`<ul><li>Kadi ya kijani juu: <b>Umeingiza</b>, <b>Umetumia</b> na <b>Imekubakia</b> leo.</li>
+      <li>Chini yake: jumla za <b>wiki hii</b> na <b>mwezi huu</b>, na salio la jumla.</li>
+      <li>Kuna kadi za chenchi, malengo, na miamala 10 ya karibuni (unaweza kuihariri ✏️ au kuifuta ✕).</li></ul>`)
+  +S('➕','Kuandika mapato na matumizi',`<ol><li>Bonyeza <b>➕ Ongeza</b> chini, au vitufe vikubwa vya Mwanzo.</li>
+      <li>Chagua <b>+ Ingiza Pesa</b> (mapato) au <b>− Toa Pesa</b> (matumizi).</li>
+      <li>Andika kiasi. Comma zinaongezwa zenyewe (1250000 → 1,250,000).</li>
+      <li>Chagua kundi. Hakuna kundi unalotaka? Andika jina lake kwenye <b>+ Kundi jipya</b> kisha bonyeza Ongeza.</li>
+      <li>Badilisha tarehe kama ni ya siku nyingine, weka maelezo (si lazima), kisha Hifadhi.</li></ol>
+      <div class="tip">Ulisahau kuandika jana? Chagua tarehe ya jana kwenye kisanduku cha Tarehe.</div>${J('add','','Nenda kuongeza')}`)
+  +S('🧮','Kugawanya kipato (70/20/10)',`<p>Kila mapato yanapoingia, app inayagawanya kiotomatiki kwa kanuni ya Christopher Mwakaseke:</p>
+      <ul><li><b>70%</b> Matumizi ya lazima</li><li><b>20%</b> Akiba na Uwekezaji</li><li><b>10%</b> Kutoa / Sadaka / Dharura</li></ul>
+      <p>Mfano: ukipata 100,000 → 70,000 / 20,000 / 10,000.</p>
+      <ul><li>Kubadilisha asilimia (mfano 50/30/20): ukurasa wa 🧮 Gawanya → Badilisha asilimia. Jumla lazima iwe 100%.</li>
+      <li>Mabadiliko yanahusu <b>mapato mapya</b> tu; ya zamani yanabaki na asilimia zake.</li>
+      <li>Ukurasa huo pia unaonyesha umetumia kiasi gani kwenye bajeti ya matumizi ya lazima.</li></ul>${J('split','','Fungua Gawanya')}`)
+  +S('🪙','Chenchi ya kesho',`<p>Tenga sehemu ya mapato ya leo kuwa chenchi ya kesho.</p>
+      <ul><li>Mwanzo → kadi ya <b>Chenchi</b> → andika kiasi (au tumia vitufe vya haraka) → Hifadhi.</li>
+      <li>Chenchi <b>si matumizi</b>; inapunguza tu "salio linalopatikana".</li>
+      <li>Kesho inaonekana kama "Chenchi ya leo (kutoka jana)".</li>
+      <li>Haiwezi kuzidi mapato ya leo.</li></ul>${J('home','','Nenda Mwanzo')}`)
+  +S('💡','Mshauri wa Fedha',`<p>Chagua <b>Leo</b>, <b>Wiki</b> au <b>Mwezi</b>. Mshauri anasoma rekodi zako na kukuambia:</p>
+      <ul><li>Kundi unalotumia sana na jinsi ya kupunguza.</li><li>Asilimia ya akiba uliyoweka (na pongezi ukifikia lengo).</li>
+      <li>Utabakiwa na shilingi ngapi mwisho wa wiki au mwezi kama ukiendelea hivi.</li>
+      <li>Onyo la bajeti, madeni yanayokaribia, na malengo yanayohitaji kuwekewa pesa.</li></ul>
+      <div class="tip">Ushauri ni sahihi zaidi ukiandika rekodi kila siku. Unatumia kanuni zilizo ndani ya app; hautumii mtandao.</div>${J('advice','','Soma ushauri')}`)
+  +S('📊','Ripoti na grafu',`<p><b>Muhtasari:</b> jumla ya mwezi, chati ya pie, matumizi makubwa 5, orodha ya miamala ya mwezi na kalenda ya matumizi (gusa siku kuona maelezo).</p>
+      <p><b>Kwa Kundi:</b> chagua <b>Siku / Wiki / Mwezi / Mwaka</b> na <b>Matumizi / Mapato</b>. Tumia mishale ‹ › kwenda vipindi vya nyuma. Gusa kundi kuona miamala yake.</p>
+      <p>Vitufe vya chini: <b>Pakua Ripoti</b> (faili la CSV linalofunguka kwenye Excel) na <b>Print / PDF</b>.</p>${J('report','','Fungua Ripoti')}`)
+  +S('🎯','Malengo ya akiba',`<ol><li>Zaidi → 🎯 Malengo → andika jina la lengo, kiasi na tarehe (si lazima).</li>
+      <li>Bonyeza <b>+ Weka</b> kila unapoweka pesa kando; <b>− Toa</b> ukitoa.</li>
+      <li>Ukiweka tarehe, app inakuambia kiasi cha kuweka kwa siku au mwezi.</li></ol>
+      <p class="note">Michango ya malengo haihesabiwi kama matumizi.</p>${J('more','goals','Fungua Malengo')}`)
+  +S('💰','Bajeti kwa kila kundi',`<p>Weka kiwango cha juu cha mwezi kwa kila kundi la matumizi (mfano Chakula 150,000).</p>
+      <ul><li>Ukifikia <b>80%</b> au ukivuka, unapata onyo unapohifadhi matumizi na kwenye Ushauri.</li><li>Acha tupu kwa kundi usilotaka kuwekea bajeti.</li></ul>${J('more','budget','Fungua Bajeti')}`)
+  +S('🤝','Madeni',`<ul><li><b>Ninadaiwa:</b> pesa ulizokopa. <b>Ninadai:</b> pesa ulizokopesha.</li>
+      <li>Bonyeza <b>Lipa</b> au <b>Pokea</b> kwa malipo ya kidogokidogo; app inaweza kurekodi pia kama matumizi au mapato.</li>
+      <li>Weka tarehe ya mwisho ili upate kumbusho kwenye Ushauri.</li></ul>${J('more','debts','Fungua Madeni')}`)
+  +S('🏷','Makundi yako mwenyewe',`<ul><li>Zaidi → 🏷 Makundi: ongeza, badilisha jina (✏️) au futa (🗑) makundi ya mapato na matumizi.</li>
+      <li>Ukibadilisha jina, rekodi za zamani zinabadilika pia. Ukifuta kundi, rekodi za zamani zinabaki.</li></ul>${J('more','cats','Fungua Makundi')}`)
+  +S('⏰','Ukumbusho wa kila siku',`<ul><li>Zaidi → ⏰ Ukumbusho: washa na uchague saa.</li>
+      <li>Ukifika muda huo bila kuandika chochote leo, utaona kumbusho Mwanzo (na arifa ya simu ukiruhusu).</li>
+      <li>Ili ukumbushwe hata app ikiwa imefungwa, bonyeza <b>Ongeza kwenye kalenda ya simu</b> na ufungue faili litakalopakuliwa.</li></ul>${J('more','remind','Fungua Ukumbusho')}`)
+  +S('✏️','Kuhariri na kufuta',`<ul><li>Bonyeza <b>✏️</b> kando ya rekodi kubadilisha kiasi, kundi, tarehe au maelezo. <b>✕</b> inafuta.</li>
+      <li>Malengo na madeni yana kitufe cha <b>✏️ Hariri</b>.</li>
+      <li>Kuhariri rekodi ya zamani: Ripoti → Muhtasari → Miamala ya mwezi (tumia mishale kubadilisha mwezi).</li>
+      <li>Aina (mapato/matumizi) haibadilishwi; ifute na uiandike upya.</li></ul>`)
+  +S('💾','Nakala rudufu (muhimu!)',`<ul><li>Zaidi → 💾 Data → <b>Hifadhi nakala rudufu</b> inapakua faili la JSON lenye data yako yote.</li>
+      <li>Litume kwenye WhatsApp au Google Drive ili uwe na akiba salama.</li>
+      <li>Kurejesha (au kuhamia simu mpya): <b>Rejesha kutoka faili</b>, chagua faili hilo.</li>
+      <li>Fanya hivi angalau <b>mara moja kwa mwezi</b>. Ukifuta data ya kivinjari au kubadilisha simu bila nakala, data inapotea.</li></ul>${J('more','data','Fungua Data')}`)
+  +S('📲','Kuweka kwenye simu kama App',`<ul><li><b>Android (Chrome):</b> bonyeza kitufe cha <b>⬇ Weka kama App</b> juu, au menyu ⋮ → <b>Install app</b> / <b>Add to Home screen</b>.</li>
+      <li><b>iPhone (Safari):</b> bonyeza <b>Share</b> → <b>Add to Home Screen</b>.</li>
+      <li>Baada ya kuiweka, inafunguka kama app ya kawaida na inafanya kazi hata bila mtandao.</li>
+      <li>Hii inahitaji app iwe kwenye tovuti yenye <b>https</b>.</li></ul>`)
+  +S('❓','Maswali yanayoulizwa mara kwa mara',`<p><b>Data yangu iko wapi?</b><br>Kwenye simu yako tu. Haitumwi popote.</p>
+      <p><b>Nimebadilisha simu, nifanyeje?</b><br>Hifadhi nakala rudufu kwenye simu ya zamani, kisha ifungue app kwenye simu mpya, fungua akaunti na uchague Rejesha kutoka faili.</p>
+      <p><b>Salio langu halilingani na ninavyotarajia?</b><br>Salio = Mapato − Matumizi. Hakikisha tarehe za rekodi ni sahihi na hakuna rekodi iliyorudiwa (Ripoti → Miamala ya mwezi).</p>
+      <p><b>Kwa nini mshauri haonyeshi kitu?</b><br>Hajapata rekodi za kipindi hicho. Andika mapato na matumizi kwanza.</p>
+      <p><b>Toleo jipya la app likitoka?</b><br>Pakia faili mpya mahali pale pale; data yako inabaki. Ukiona toleo la zamani, funga app kabisa na uifungue tena.</p>`)
+  +`<div class="note" style="text-align:center;margin:14px 0">Pesa Yangu 💚 — Simamia fedha zako kwa busara.</div>`;
+}
+
 /* ================= ZAIDI ================= */
 let moreTab='goals';
 function renderMore(){
-  const tabs=[['goals','🎯 Malengo'],['budget','💰 Bajeti'],['debts','🤝 Madeni'],['cats','🏷 Makundi'],['remind','⏰ Ukumbusho'],['data','💾 Data']];
+  const tabs=[['goals','🎯 Malengo'],['budget','💰 Bajeti'],['debts','🤝 Madeni'],['cats','🏷 Makundi'],['remind','⏰ Ukumbusho'],['data','💾 Data'],['help','📖 Msaada']];
   $('#p-more').innerHTML=`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===moreTab?'on':''}" onclick="moreTab='${k}';renderMore()">${n}</button>`).join('')}</div>`
-    +({goals:goalsHTML,budget:budgetHTML,debts:debtsHTML,cats:catsHTML,remind:remindHTML,data:dataHTML})[moreTab]();
+    +({goals:goalsHTML,budget:budgetHTML,debts:debtsHTML,cats:catsHTML,remind:remindHTML,data:dataHTML,help:helpHTML})[moreTab]();
 }
 
 /* ================= LOGIN ================= */
