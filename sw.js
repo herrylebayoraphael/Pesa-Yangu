@@ -1,5 +1,5 @@
 // Pesa Yangu - service worker (inaruhusu app kufunguka bila mtandao)
-const CACHE = 'pesa-yangu-v2';
+const CACHE = 'pesa-yangu-v5';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
